@@ -1,0 +1,14 @@
+{
+  "name": "PU-SPA Massage",
+  "short_name": "PU-SPA",
+  "description": "Balinese-inspired massage and body treatments in Sydney CBD.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F1EA",
+  "theme_color": "#F8F1EA",
+  "icons": [
+    {"src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

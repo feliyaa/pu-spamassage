@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5eee2">
+<meta name="description" content="PU-SPA MASSAGE — Balinese-inspired massage and wellness in the heart of Sydney. Explore treatments and request an appointment.">
+<title>PU-SPA MASSAGE | Relax · Restore · Rejuvenate</title>
+<style>
+:root{
+ --cream:#f7f1e7;--paper:#fffaf1;--sage:#536b57;--deep:#294536;--gold:#b18a48;
+ --rose:#985568;--ink:#302b25;--muted:#766e62;--line:#dfd2bd;--white:#fffdf8;
+ --shadow:0 18px 50px rgba(66,55,37,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:Georgia,"Times New Roman",serif;line-height:1.55}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button,a,.btn{ -webkit-tap-highlight-color:transparent}
+.topbar{background:var(--deep);color:#f9f1df;text-align:center;padding:9px 16px;font:12px/1.4 Arial,sans-serif;letter-spacing:.12em}
+header{position:sticky;top:0;z-index:10;background:rgba(247,241,231,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(177,138,72,.25)}
+.nav{max-width:1160px;margin:auto;padding:15px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--deep)}
+.lotus{width:38px;height:38px;color:var(--gold)}
+.brand strong{display:block;font-size:19px;letter-spacing:.18em;line-height:1.1}
+.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:.28em;color:var(--rose);margin-top:4px}
+nav{display:flex;align-items:center;gap:25px;font:12px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#514b40}
+nav a:hover{color:var(--rose)}
+.nav-cta,.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--deep);color:#fffaf0;border:1px solid var(--deep);padding:13px 20px;border-radius:2px;font:12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.nav-cta:hover,.btn:hover{background:var(--rose);border-color:var(--rose);transform:translateY(-1px)}
+.menu{display:none;background:none;border:0;color:var(--deep);font-size:25px}
+.hero{position:relative;overflow:hidden;min-height:590px;display:grid;place-items:center;text-align:center;padding:90px 24px 105px;background:
+ radial-gradient(ellipse at 15% 20%,rgba(177,138,72,.16),transparent 28%),
+ radial-gradient(ellipse at 88% 25%,rgba(152,85,104,.16),transparent 30%),
+ linear-gradient(135deg,#f7efe1,#e9e6d6 48%,#f6e9e5)}
+.hero:before,.hero:after{content:"";position:absolute;width:390px;height:390px;border:1px solid rgba(83,107,87,.22);border-radius:64% 36% 62% 38%;transform:rotate(35deg);pointer-events:none}
+.hero:before{left:-230px;top:60px;box-shadow:22px 22px 0 -1px rgba(0,0,0,0),44px 44px 0 -1px rgba(83,107,87,.12),66px 66px 0 -1px rgba(0,0,0,0)}
+.hero:after{right:-250px;bottom:-110px;border-color:rgba(152,85,104,.24);transform:rotate(-28deg)}
+.hero-inner{position:relative;z-index:1;max-width:780px}
+.eyebrow{font:11px Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:var(--sage)}
+.hero h1{font-size:clamp(48px,8vw,88px);font-weight:400;letter-spacing:.12em;line-height:1;margin:22px 0 12px;color:var(--rose)}
+.hero h1 span{display:block;font-size:.34em;letter-spacing:.42em;color:var(--deep);margin-top:15px}
+.script{font-style:italic;color:var(--rose);font-size:clamp(20px,3vw,29px);margin:17px 0 22px}
+.hero p{max-width:610px;margin:0 auto 28px;color:#625c51;font-size:17px}
+.hero-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn.secondary{background:transparent;color:var(--deep);border-color:var(--gold)}
+.hero-note{margin-top:35px;font:11px Arial,sans-serif;letter-spacing:.1em;color:var(--muted)}
+section{padding:82px 24px}
+.wrap{max-width:1120px;margin:auto}
+.section-head{text-align:center;max-width:680px;margin:0 auto 42px}
+.kicker{font:10px Arial,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+h2{font-weight:400;font-size:clamp(31px,4vw,46px);color:var(--rose);margin:9px 0 12px}
+.section-head p{color:var(--muted);margin:0}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:58px;align-items:center;background:var(--paper)}
+.intro-art{min-height:370px;border-radius:48% 48% 4px 4px;background:
+ radial-gradient(circle at 50% 44%,rgba(255,250,241,.4),transparent 34%),
+ linear-gradient(145deg,rgba(41,69,54,.88),rgba(83,107,87,.75)),
+ repeating-linear-gradient(55deg,transparent 0 20px,rgba(255,255,255,.08) 21px 22px);
+ display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.intro-art:before,.intro-art:after{content:"";position:absolute;width:230px;height:300px;border:1px solid rgba(248,235,204,.5);border-radius:100% 0 100% 0;transform:rotate(36deg)}
+.intro-art:after{transform:rotate(-36deg);width:190px;height:260px}
+.art-mark{color:#f4e5c3;text-align:center;z-index:1}
+.art-mark svg{width:100px;height:100px}
+.art-mark span{display:block;font:10px Arial,sans-serif;letter-spacing:.3em;margin-top:10px}
+.intro-copy h2{text-align:left}
+.intro-copy p{color:var(--muted)}
+.signature{color:var(--sage);font-style:italic;font-size:20px;margin-top:25px}
+.services{background:var(--cream)}
+.service-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.service{background:var(--paper);border:1px solid var(--line);padding:22px 24px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;transition:.2s}
+.service:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--gold)}
+.service h3{margin:0 0 5px;font-size:19px;font-weight:400;color:var(--deep)}
+.service p{margin:0;color:var(--muted);font:13px/1.55 Arial,sans-serif;max-width:450px}
+.duration{font:11px Arial,sans-serif;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.price{grid-column:2;color:var(--rose);font-size:25px;white-space:nowrap}
+.packages{background:#e9e8dc}
+.package-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.package{background:var(--paper);border:1px solid var(--gold);padding:28px 22px 24px;text-align:center;position:relative}
+.package.featured{background:#f8eee8;border:1px solid var(--rose);transform:translateY(-8px)}
+.popular{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--rose);color:white;padding:5px 12px;font:9px Arial,sans-serif;letter-spacing:.15em;white-space:nowrap}
+.package .mini-lotus{color:var(--gold);font-size:25px}
+.package h3{font-style:italic;font-weight:400;color:var(--rose);font-size:25px;margin:7px 0 15px}
+.package p{font-size:15px;line-height:1.8;margin:0 0 20px}
+.package strong{display:block;border-top:1px solid var(--line);padding-top:15px;color:var(--deep);font-size:24px;font-weight:400}
+.package small{font:10px Arial,sans-serif;color:var(--muted);letter-spacing:.1em}
+.offers{background:var(--paper)}
+.offer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.offer{padding:26px;border:1px solid var(--line);text-align:center}
+.offer .symbol{font-size:28px;color:var(--gold)}
+.offer h3{font-weight:400;color:var(--deep);font-size:19px;margin:9px 0 4px}
+.offer p{font:13px/1.6 Arial,sans-serif;color:var(--muted);margin:0}
+.booking{background:linear-gradient(130deg,#2d4b3b,#49644e);color:#f8f0df}
+.booking .section-head h2{color:#f4dfbf}
+.booking .section-head p{color:#e1dfd2}
+.booking-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:45px;align-items:start}
+.booking-info{border:1px solid rgba(244,223,191,.35);padding:28px}
+.booking-info h3{font-weight:400;font-size:25px;color:#f4dfbf;margin:0 0 12px}
+.booking-info p{color:#e3e0d4;font-size:14px}
+.booking-info a{color:#f4dfbf;text-decoration:underline;text-underline-offset:4px}
+form{background:var(--paper);color:var(--ink);padding:30px;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font:10px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sage)}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fffdf8;padding:12px;color:var(--ink);border-radius:0;outline-color:var(--gold)}
+textarea{min-height:85px;resize:vertical}
+form .btn{grid-column:1/-1;width:100%;margin-top:5px}
+.form-note{grid-column:1/-1;font:11px/1.5 Arial,sans-serif;color:var(--muted);margin:0}
+.contact{background:var(--cream)}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.contact-card{padding:25px;background:var(--paper);border:1px solid var(--line);text-align:center}
+.contact-card .symbol{font-size:24px;color:var(--gold)}
+.contact-card h3{font-weight:400;color:var(--rose);margin:7px 0}
+.contact-card p{font:13px/1.6 Arial,sans-serif;color:var(--muted);margin:0}
+footer{background:#263f32;color:#eee4d1;padding:28px 24px;text-align:center}
+footer strong{letter-spacing:.2em;font-size:17px}
+footer p{font:11px Arial,sans-serif;color:#c9c9b9;letter-spacing:.08em;margin:8px 0 0}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:9;background:#2f7650;color:white;border-radius:50px;padding:14px 18px;font:12px Arial,sans-serif;box-shadow:0 8px 24px #0002}
+@media(max-width:800px){
+ nav{display:none;position:absolute;top:68px;left:0;right:0;background:var(--cream);padding:20px 24px;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}
+ nav.open{display:flex}.menu{display:block}.nav-cta{display:none}
+ .intro,.booking-layout{grid-template-columns:1fr;gap:30px}.intro-art{min-height:270px}
+ .service-grid{grid-template-columns:1fr}.package-grid{grid-template-columns:1fr}.package.featured{transform:none}
+ .offer-grid,.contact-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ section{padding:62px 17px}.nav{padding:13px 17px}.brand strong{font-size:16px}
+ .hero{min-height:540px;padding:75px 18px}.hero p{font-size:15px}
+ form{padding:20px;grid-template-columns:1fr}.field.full,.form-note,form .btn{grid-column:1}
+ .service{padding:18px}.service h3{font-size:17px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">A CALM MOMENT FOR YOU · FEMALE CLIENTS ONLY · BY APPOINTMENT</div>
+<header>
+ <div class="nav">
+  <a class="brand" href="#home" aria-label="PU-SPA Massage home">
+   <svg class="lotus" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M50 82C22 82 12 61 12 61c19-3 31 4 38 21Zm0 0c28 0 38-21 38-21-19-3-31 4-38 21Zm0-2C28 60 29 36 50 12c21 24 22 48 0 68Zm0-5C37 58 39 42 50 28c11 14 13 30 0 47ZM8 76c15 10 28 11 42 6 14 5 27 4 42-6"/></svg>
+   <span><strong>PU-SPA</strong><small>MASSAGE</small></span>
+  </a>
+  <nav id="navlinks"><a href="#about">Our Story</a><a href="#treatments">Treatments</a><a href="#packages">Packages</a><a href="#offers">Special Offers</a><a href="#contact">Contact</a></nav>
+  <a class="nav-cta" href="#booking">Book an Appointment</a>
+  <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="home">
+ <div class="hero-inner">
+  <div class="eyebrow">Balinese-inspired wellness · Sydney</div>
+  <h1>PU-SPA<span>MASSAGE</span></h1>
+  <div class="script">Relax · Restore · Rejuvenate</div>
+  <p>Escape the stress of everyday life and enjoy a restorative moment inspired by Balinese wellness traditions.</p>
+  <div class="hero-actions"><a class="btn" href="#booking">Book your visit</a><a class="btn secondary" href="#treatments">Explore treatments</a></div>
+  <div class="hero-note">SUITE 18, LEVEL 1 · 650 GEORGE STREET · SYDNEY NSW 2000</div>
+ </div>
+</section>
+
+<section class="intro" id="about">
+ <div class="wrap" style="display:contents"></div>
+ <div class="intro-art"><div class="art-mark">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M50 83C25 83 15 62 15 62c17-2 29 5 35 21Zm0 0c25 0 35-21 35-21-17-2-29 5-35 21Zm0-2C29 61 30 36 50 12c20 24 21 49 0 69Zm0-4C38 60 40 43 50 29c10 14 12 31 0 48Z"/></svg>
+  <span>RESTORE YOUR BALANCE</span>
+ </div></div>
+ <div class="intro-copy">
+  <div class="kicker">Welcome to PU-SPA</div><h2>A little space to unwind</h2>
+  <p>Step away from the rush of the day and make time for yourself. PU-SPA MASSAGE offers a selection of massage and body treatments in the heart of Sydney, with a welcoming atmosphere inspired by the warmth and tranquillity of Bali.</p>
+  <p>Whether you are looking to ease everyday tension or enjoy a relaxing ritual, we look forward to welcoming you.</p>
+  <div class="signature">Relax · Restore · Rejuvenate</div>
+ </div>
+</section>
+
+<section class="services" id="treatments">
+ <div class="wrap">
+  <div class="section-head"><div class="kicker">Thoughtful care, unhurried moments</div><h2>Massage Treatments</h2><p>Choose the treatment that feels right for you. Prices are shown in AUD.</p></div>
+  <div class="service-grid">
+   <article class="service"><div><h3>Back, Neck &amp; Shoulder Massage</h3><p>Targeted relief for tension and stiffness in the upper body.</p></div><div><div class="duration">30 mins</div><div class="price">$35</div></div></article>
+   <article class="service"><div><h3>Remedial Massage</h3><p>A therapeutic treatment designed to reduce muscle pain, improve mobility, and assist recovery.</p></div><div><div class="duration">60 mins</div><div class="price">$65</div></div></article>
+   <article class="service"><div><h3>Deep Tissue Massage</h3><p>Firm-pressure massage focusing on deeper layers of muscle tissue to relieve tension.</p></div><div><div class="duration">60 mins</div><div class="price">$70</div></div></article>
+   <article class="service"><div><h3>Balinese Massage</h3><p>A traditional Indonesian massage combining gentle stretches, acupressure, and aromatherapy for full-body relaxation.</p></div><div><div class="duration">60 mins</div><div class="price">$65</div></div></article>
+   <article class="service"><div><h3>Hot Stone Massage</h3><p>Warm volcanic stones are used to ease muscle tension, improve circulation, and promote deep relaxation.</p></div><div><div class="duration">60 mins</div><div class="price">$80</div></div></article>
+   <article class="service"><div><h3>Foot Reflexology</h3><p>Pressure-point massage focused on the feet to encourage relaxation and overall wellbeing.</p></div><div><div class="duration">60 mins</div><div class="price">$60</div></div></article>
+   <article class="service"><div><h3>Face Totok Massage</h3><p>Traditional Indonesian facial acupressure treatment that promotes relaxation and enhances natural radiance.</p></div><div><div class="duration">60 mins</div><div class="price">$50</div></div></article>
+   <article class="service"><div><h3>Body Scrub</h3><p>Exfoliating body treatment that removes dead skin cells and leaves your skin feeling smooth and refreshed.</p></div><div><div class="duration">60 mins</div><div class="price">$60</div></div></article>
+  </div>
+ </div>
+</section>
+
+<section class="packages" id="packages">
+ <div class="wrap">
+  <div class="section-head"><div class="kicker">Make time for a ritual</div><h2>Spa Packages</h2><p>Thoughtfully paired treatments for a little extra time to relax.</p></div>
+  <div class="package-grid">
+   <article class="package"><div class="mini-lotus">✿</div><h3>Relax Ritual</h3><p>Body Massage<br>＋<br>Foot Reflexology</p><strong>$90</strong><small>90 MINS</small></article>
+   <article class="package featured"><div class="popular">MOST POPULAR</div><div class="mini-lotus">✿</div><h3>Rejuvenate Ritual</h3><p>Body Massage<br>＋<br>Foot Reflexology<br>＋<br>Face Totok</p><strong>$110</strong><small>105 MINS</small></article>
+   <article class="package"><div class="mini-lotus">✿</div><h3>Glow Ritual</h3><p>Body Massage<br>＋<br>Body Scrub</p><strong>$115</strong><small>105 MINS</small></article>
+  </div>
+ </div>
+</section>
+
+<section class="offers" id="offers">
+ <div class="wrap">
+  <div class="section-head"><div class="kicker">A little something extra</div><h2>Special Offers &amp; Information</h2><p>More reasons to make time for yourself or someone special.</p></div>
+  <div class="offer-grid">
+   <article class="offer"><div class="symbol">％</div><h3>10% Off for Cash</h3><p>Enjoy 10% off when you pay by cash.</p></article>
+   <article class="offer"><div class="symbol">✧</div><h3>Gift Vouchers</h3><p>Gift a relaxing moment. Gift vouchers are available.</p></article>
+   <article class="offer"><div class="symbol">❀</div><h3>Female Clients Only</h3><p>Our services are exclusively for female clients.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="booking" id="booking">
+ <div class="wrap">
+  <div class="section-head"><div class="kicker" style="color:#e3c58e">Your time to unwind</div><h2>Book an Appointment</h2><p>Send an appointment request online or contact us directly on WhatsApp. Your booking is confirmed once our team replies.</p></div>
+  <div class="booking-layout">
+   <div class="booking-info"><h3>We’d love to welcome you</h3><p><strong>By appointment only</strong><br>Suite 18, Level 1<br>650 George Street<br>Sydney NSW 2000, Australia</p><p>Call or WhatsApp<br><a href="https://wa.me/61433953379" target="_blank" rel="noopener">0433 953 379</a></p><p>Choose your preferred treatment, date and time in the form. We’ll receive your request in WhatsApp and get back to you to confirm availability.</p></div>
+   <form id="bookingForm">
+    <div class="field"><label for="fullName">Your name</label><input id="fullName" name="name" autocomplete="name" required placeholder="Full name"></div>
+    <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" autocomplete="tel" required placeholder="Your phone number"></div>
+    <div class="field"><label for="service">Treatment</label><select id="service" name="service" required><option value="">Choose a treatment</option><option>Back, Neck & Shoulder Massage — 30 mins / $35</option><option>Remedial Massage — 60 mins / $65</option><option>Deep Tissue Massage — 60 mins / $70</option><option>Balinese Massage — 60 mins / $65</option><option>Hot Stone Massage — 60 mins / $80</option><option>Foot Reflexology — 60 mins / $60</option><option>Face Totok Massage — 60 mins / $50</option><option>Body Scrub — 60 mins / $60</option><option>Relax Ritual — 90 mins / $90</option><option>Rejuvenate Ritual — 105 mins / $110</option><option>Glow Ritual — 105 mins / $115</option></select></div>
+    <div class="field"><label for="guests">Number of guests</label><select id="guests" name="guests"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+    <div class="field"><label for="date">Preferred date</label><input type="date" id="date" name="date" required></div>
+    <div class="field"><label for="time">Preferred time</label><input type="time" id="time" name="time" required></div>
+    <div class="field full"><label for="notes">Notes (optional)</label><textarea id="notes" name="notes" placeholder="Anything you'd like us to know?"></textarea></div>
+    <button class="btn" type="submit">Send booking request via WhatsApp</button>
+    <p class="form-note">This form sends your details to PU-SPA via WhatsApp. It does not confirm a time automatically; please wait for our reply.</p>
+   </form>
+  </div>
+ </div>
+</section>
+
+<section class="contact" id="contact">
+ <div class="wrap">
+  <div class="section-head"><div class="kicker">Find your way to calm</div><h2>Visit PU-SPA</h2><p>We’re located in the heart of Sydney. Appointments are required.</p></div>
+  <div class="contact-grid">
+   <div class="contact-card"><div class="symbol">⌖</div><h3>Our Location</h3><p>Suite 18, Level 1<br>650 George Street<br>Sydney NSW 2000, Australia</p></div>
+   <div class="contact-card"><div class="symbol">☎</div><h3>Call or WhatsApp</h3><p><a href="tel:+61433953379">0433 953 379</a><br><a href="https://wa.me/61433953379" target="_blank" rel="noopener">Message us on WhatsApp</a></p></div>
+   <div class="contact-card"><div class="symbol">✿</div><h3>Appointments</h3><p>By appointment only<br>Exclusively for female clients</p></div>
+  </div>
+ </div>
+</section>
+</main>
+<footer><strong>PU-SPA MASSAGE</strong><p>RELAX · RESTORE · REJUVENATE</p><p>Suite 18, Level 1, 650 George Street, Sydney NSW 2000, Australia</p><p>© <span id="year"></span> PU-SPA MASSAGE</p></footer>
+<a class="wa-float" href="https://wa.me/61433953379?text=Hello%20PU-SPA%2C%20I%27d%20like%20to%20make%20an%20appointment." target="_blank" rel="noopener">WhatsApp us ↗</a>
+<script>
+const menuBtn=document.getElementById('menuBtn'), nav=document.getElementById('navlinks');
+menuBtn.addEventListener('click',()=>nav.classList.toggle('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>nav.classList.remove('open')));
+document.getElementById('year').textContent=new Date().getFullYear();
+const dateInput=document.getElementById('date');
+const localToday=new Date();dateInput.min=new Date(localToday.getTime()-localToday.getTimezoneOffset()*60000).toISOString().slice(0,10);
+document.getElementById('bookingForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const data=new FormData(e.currentTarget);
+ const msg=[
+  'Hello PU-SPA MASSAGE! I would like to request an appointment.',
+  '',
+  'Name: '+data.get('name'),
+  'Phone: '+data.get('phone'),
+  'Treatment: '+data.get('service'),
+  'Number of guests: '+data.get('guests'),
+  'Preferred date: '+data.get('date'),
+  'Preferred time: '+data.get('time'),
+  'Notes: '+(data.get('notes')||'None'),
+  '',
+  'I understand this request is not confirmed until PU-SPA replies.'
+ ].join('\n');
+ window.open('https://wa.me/61433953379?text='+encodeURIComponent(msg),'_blank','noopener');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* PU-SPA MASSAGE — interactions (v0.9) (vanilla JS, no build step).
+   Original v0.4 behaviour (menu, year, date min, WhatsApp request, service preselect) is preserved below. */
+(() => {
+'use strict';
+const root = document.documentElement;
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const lerp = (a, b, n) => a + (b - a) * n;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- booking switch (set in index.html: window.PUSPA_CONFIG) ----------
+   freshaEnabled false (default): booking buttons keep href="#booking" -> on-page WhatsApp request form.
+   freshaEnabled true + freshaUrl: every [data-fresha] button opens Fresha, and the Fresha panel is shown. */
+const CFG = window.PUSPA_CONFIG || {};
+const FRESHA_URL = CFG.freshaEnabled && /^https?:\/\//.test(CFG.freshaUrl || '') ? CFG.freshaUrl : '';
+if (FRESHA_URL) {
+  document.querySelectorAll('[data-fresha-panel]').forEach(el => { el.hidden = false; el.setAttribute('data-reveal', ''); });
+  document.querySelectorAll('[data-fresha]').forEach(a => {
+    a.href = FRESHA_URL; a.target = '_blank'; a.rel = 'noopener';
+  });
+}
+
+/* ---------- original v0.4 behaviour ---------- */
+const menuBtn = document.getElementById('menuBtn');
+const nav = document.getElementById('navlinks');
+const header = document.getElementById('siteHeader');
+let lenis = null;
+const setMenu = (opened) => {
+  nav.classList.toggle('open', opened);
+  header.classList.toggle('menu-open', opened);
+  menuBtn.setAttribute('aria-expanded', String(opened));
+  menuBtn.setAttribute('aria-label', opened ? 'Close navigation menu' : 'Open navigation menu');
+  document.body.style.overflow = opened ? 'hidden' : '';
+  if (lenis) opened ? lenis.stop() : lenis.start();
+};
+menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.nav-wrap') && nav.classList.contains('open')) setMenu(false); });
+
+document.getElementById('year').textContent = String(new Date().getFullYear());
+const dateInput = document.getElementById('date');
+const dateNow = new Date();
+dateInput.min = new Date(dateNow.getTime() - dateNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+const form = document.getElementById('bookingForm');
+const submitBtn = form.querySelector('.submit-btn');
+form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const data = new FormData(form);
+  const message = ['Hello PU-SPA MASSAGE! I would like to request an appointment.', '', 'Name: ' + data.get('name'), 'Phone: ' + data.get('phone'), 'Treatment: ' + data.get('service'), 'Number of guests: ' + data.get('guests'), 'Preferred date: ' + data.get('date'), 'Preferred time: ' + data.get('time'), 'Notes: ' + (data.get('notes') || 'None'), '', 'I understand this request is not confirmed until PU-SPA replies.'].join('\n');
+  const url = 'https://wa.me/61433953379?text=' + encodeURIComponent(message);
+  window.open(url, '_blank', 'noopener,noreferrer');
+  // micro-interaction: arrow turns into a tick briefly
+  const use = submitBtn.querySelector('use');
+  submitBtn.classList.add('is-sent'); use && use.setAttribute('href', '#i-check');
+  setTimeout(() => { submitBtn.classList.remove('is-sent'); use && use.setAttribute('href', '#i-arrow'); }, 2600);
+});
+// Booking: see the BOOKING SWITCH block in index.html <head>. With Fresha off, all booking buttons lead to this form.
+
+// Preselect a treatment when a user follows a treatment or package booking link.
+const serviceSelect = document.getElementById('service');
+document.querySelectorAll('a[data-service]').forEach(link => link.addEventListener('click', () => {
+  const choice = link.dataset.service;
+  const option = [...serviceSelect.options].find(o => o.textContent.trim().startsWith(choice + ' —'));
+  if (option) {
+    serviceSelect.value = option.value;
+    const field = serviceSelect.closest('.field');
+    field.classList.remove('flash'); void field.offsetWidth; field.classList.add('flash');
+  }
+}));
+
+/* ---------- intro loader ---------- */
+const finishIntro = () => { setTimeout(() => root.classList.add('photo-settled'), reduceMotion ? 0 : 1900); root.classList.add('is-loaded'); document.querySelectorAll('.hero [data-split], .hero [data-reveal]').forEach(el => el.classList.add('is-in')); };
+let seen = false; try { seen = sessionStorage.getItem('puspa-intro') === '1'; sessionStorage.setItem('puspa-intro', '1'); } catch (e) {}
+if (reduceMotion || seen) { root.classList.add('skip-intro'); requestAnimationFrame(finishIntro); }
+else {
+  const start = performance.now();
+  const go = () => setTimeout(finishIntro, Math.max(0, 1500 - (performance.now() - start)));
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(go);
+  setTimeout(finishIntro, 3500); // safety net
+}
+
+/* ---------- split headings into words ---------- */
+document.querySelectorAll('[data-split]').forEach(el => {
+  let i = 0;
+  const walk = (node) => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) {
+        const parts = child.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        parts.forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(' ')); return; }
+          const w = document.createElement('span'); w.className = 'word';
+          const inner = document.createElement('span'); inner.className = 'word-inner'; inner.style.setProperty('--i', i++); inner.textContent = p;
+          w.appendChild(inner); frag.appendChild(w);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1 && child.tagName !== 'BR') walk(child);
+    });
+  };
+  walk(el);
+});
+
+/* ---------- scroll reveals ---------- */
+const revealEls = document.querySelectorAll('[data-reveal]:not(.hero [data-reveal]), [data-split]:not(.hero [data-split])');
+if ('IntersectionObserver' in window && !reduceMotion) {
+  const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  revealEls.forEach(el => io.observe(el));
+} else revealEls.forEach(el => el.classList.add('is-in'));
+
+const featurePhoto = document.querySelector('.feature-photo');
+if (featurePhoto) {
+  const settle = () => featurePhoto.classList.add('photo-settled');
+  featurePhoto.addEventListener('transitionend', (e) => { if (e.propertyName === 'clip-path') settle(); });
+  if (reduceMotion) settle();
+}
+
+/* ---------- treatment thumbnails (shown on screens < 1280px, where the margin preview has no room) ---------- */
+document.querySelectorAll('.treatment-row').forEach(row => {
+  const thumb = document.createElement('span');
+  thumb.className = 't-thumb'; thumb.setAttribute('aria-hidden', 'true');
+  thumb.style.backgroundImage = `url('assets/img/${row.dataset.img}.jpg')`;
+  const icon = row.querySelector('.t-icon');
+  if (icon) { thumb.appendChild(icon.firstElementChild.cloneNode(true)); icon.after(thumb); }
+});
+
+/* ---------- swipe dots for the mobile discover row ---------- */
+const discoverGrid = document.querySelector('.discover-grid');
+if (discoverGrid) {
+  const cards = [...discoverGrid.querySelectorAll('.discovery-card')];
+  const dots = document.createElement('div');
+  dots.className = 'swipe-dots'; dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = cards.map((_, i) => `<span class="${i === 0 ? 'is-active' : ''}"></span>`).join('') + '<i class="swipe-bar"><b></b></i>';
+  discoverGrid.after(dots);
+  const bar = dots.querySelector('.swipe-bar b');
+  const update = () => {
+    const max = discoverGrid.scrollWidth - discoverGrid.clientWidth;
+    const p = max > 0 ? discoverGrid.scrollLeft / max : 0;
+    const idx = Math.round(p * (cards.length - 1));
+    dots.querySelectorAll('span').forEach((d, i) => d.classList.toggle('is-active', i === idx));
+    bar.style.transform = `scaleX(${Math.max(.12, p)})`;
+  };
+  discoverGrid.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  dots.querySelectorAll('span').forEach((d, i) => d.addEventListener('click', () => discoverGrid.scrollTo({ left: cards[i].offsetLeft - 20, behavior: reduceMotion ? 'auto' : 'smooth' })));
+  update();
+}
+
+/* ---------- smooth scrolling (Lenis, desktop only) ---------- */
+if (!reduceMotion && finePointer && window.Lenis) {
+  lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+  requestAnimationFrame(raf);
+  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href'); if (id.length < 2) return;
+    const target = document.querySelector(id); if (!target) return;
+    e.preventDefault(); lenis.scrollTo(id === '#home' ? 0 : target, { offset: 0 });
+    history.replaceState(null, '', id);
+  }));
+}
+
+/* ---------- scroll-driven UI: progress, header, back-to-top, parallax ---------- */
+const progressBar = document.getElementById('progressBar');
+const toTop = document.getElementById('toTop');
+const parallaxEls = reduceMotion ? [] : [...document.querySelectorAll('[data-parallax]')];
+let lastY = window.scrollY, ticking = false;
+const onScroll = () => {
+  const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+  const p = max > 0 ? y / max : 0;
+  progressBar.style.transform = `scaleX(${p})`;
+  header.classList.toggle('is-scrolled', y > 40);
+  if (!nav.classList.contains('open')) header.classList.toggle('is-hidden', y > 500 && y > lastY + 2);
+  if (y < lastY - 2) header.classList.remove('is-hidden');
+  lastY = y;
+  toTop.classList.toggle('is-on', y > innerHeight * 0.8);
+  toTop.style.setProperty('--p', String(100 - p * 100));
+  parallaxEls.forEach(el => {
+    const r = el.parentElement.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    const center = r.top + r.height / 2 - innerHeight / 2;
+    el.style.translate = `0 ${(center * parseFloat(el.dataset.parallax)).toFixed(1)}px`;
+  });
+  ticking = false;
+};
+window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+toTop.addEventListener('click', (e) => { if (!lenis) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }); } });
+
+/* ---------- marquee speeds up with scroll velocity ---------- */
+const marqueeTrack = document.querySelector('.marquee-track');
+if (marqueeTrack && !reduceMotion && marqueeTrack.getAnimations) {
+  let lastS = window.scrollY, boost = 0;
+  const tick = () => {
+    const anim = marqueeTrack.getAnimations()[0];
+    const v = Math.abs(window.scrollY - lastS); lastS = window.scrollY;
+    boost = lerp(boost, Math.min(v * 0.35, 6), .08);
+    if (anim) anim.playbackRate = 1 + boost;
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---------- active nav link + sliding pill ---------- */
+const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+const indicator = nav.querySelector('.nav-indicator');
+const moveIndicator = (link) => {
+  if (!indicator) return;
+  if (!link) { indicator.style.opacity = '0'; return; }
+  indicator.style.opacity = '1';
+  indicator.style.width = link.offsetWidth + 'px';
+  indicator.style.transform = `translateX(${link.offsetLeft}px)`;
+};
+const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+if ('IntersectionObserver' in window) {
+  const visible = new Map();
+  const sio = new IntersectionObserver(entries => {
+    entries.forEach(en => visible.set(en.target, en.isIntersecting ? en.intersectionRatio : 0));
+    let best = null, bestR = 0;
+    visible.forEach((r, s) => { if (r > bestR) { bestR = r; best = s; } });
+    navLinks.forEach(a => a.classList.toggle('is-active', best && a.getAttribute('href') === '#' + best.id));
+    moveIndicator(navLinks.find(a => a.classList.contains('is-active')));
+  }, { threshold: [0, .15, .3, .5, .7], rootMargin: '-30% 0px -40% 0px' });
+  sections.forEach(s => sio.observe(s));
+}
+window.addEventListener('resize', () => moveIndicator(navLinks.find(a => a.classList.contains('is-active'))));
+
+/* ---------- pointer effects (desktop, fine pointer, motion allowed) ---------- */
+if (finePointer && !reduceMotion) {
+  root.classList.add('has-cursor');
+  const cursor = document.querySelector('.cursor');
+  const dot = document.getElementById('cursorDot'), ring = document.getElementById('cursorRing');
+  const preview = document.getElementById('treatPreview'), previewInner = preview.firstElementChild;
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, px = mx, py = my, shown = false;
+  window.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!shown) { rx = mx; ry = my; px = mx; py = my; shown = true; } cursor.classList.remove('is-hidden'); }, { passive: true });
+  document.addEventListener('pointerleave', () => cursor.classList.add('is-hidden'));
+  document.querySelectorAll('iframe').forEach(f => f.addEventListener('pointerenter', () => cursor.classList.add('is-hidden')));
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target;
+    cursor.classList.toggle('is-view', !!t.closest('[data-cursor="view"]'));
+    cursor.classList.toggle('is-link', !t.closest('[data-cursor="view"]') && !!t.closest('a, button, select, label, .treatment-row'));
+    cursor.classList.toggle('is-text', !!t.closest('input:not([type="date"]):not([type="time"]), textarea'));
+    cursor.classList.toggle('is-dark', !!t.closest('.feature-band, .booking-copy, .footer, .announcement, .package-card.is-featured'));
+  });
+  // treatment row image preview
+  const imgFor = (name) => `url('assets/img/${name}.jpg')`;
+  document.querySelectorAll('.treatment-row').forEach(row => {
+    row.addEventListener('pointerenter', () => { previewInner.style.backgroundImage = imgFor(row.dataset.img); preview.classList.add('is-on'); });
+    row.addEventListener('pointerleave', () => preview.classList.remove('is-on'));
+  });
+  // preload preview images
+  document.querySelectorAll('.treatment-row').forEach(row => { const i = new Image(); i.src = `assets/img/${row.dataset.img}.jpg`; });
+  // the preview sits in the page margin beside the menu (never over the text); hidden when there is no room
+  const box = document.querySelector('.treatments-box');
+  let pvScale = .6, pvRot = 0;
+  const loop = () => {
+    rx = lerp(rx, mx, .18); ry = lerp(ry, my, .18);
+    dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    const on = preview.classList.contains('is-on');
+    if (on || preview.style.opacity !== '0') {
+      const br = box.getBoundingClientRect(), w = preview.offsetWidth, h = preview.offsetHeight;
+      const roomR = innerWidth - br.right, roomL = br.left;
+      const room = Math.max(roomR, roomL), fit = Math.min(1, (room - 32) / w);
+      const side = (fit * w < 120 || innerWidth < 1280) ? 0 : roomL >= roomR - 1 ? -1 : 1; // prefer the left margin (floating buttons live on the right)
+      const tx = side === 1 ? br.right + roomR / 2 - w / 2 : side === -1 ? roomL / 2 - w / 2 : -9999;
+      const slack = h * (1 - fit) / 2;
+      const ty = clamp(clamp(my - h / 2, br.top - slack, br.bottom - h + slack), 70 - slack, innerHeight - h + slack - 20);
+      const ny = lerp(py, ty, .12);
+      pvRot = lerp(pvRot, clamp((ty - py) * .08, -6, 6), .1);
+      py = ny; px = tx;
+      pvScale = lerp(pvScale, on && side ? fit : fit * .6, .14);
+      preview.style.transform = `translate3d(${px}px,${py}px,0) rotate(${pvRot}deg) scale(${pvScale})`;
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  // magnetic buttons
+  document.querySelectorAll('[data-magnetic]').forEach(el => {
+    const strength = 0.28;
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+      el.style.transition = 'transform .25s cubic-bezier(.22,1,.36,1)';
+      el.style.transform = `translate(${x * strength}px,${y * strength * 1.3}px)`;
+    });
+    el.addEventListener('pointerleave', () => { el.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1)'; el.style.transform = ''; });
+  });
+
+  // tilt + spotlight cards
+  document.querySelectorAll('[data-tilt]').forEach(card => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.transition = 'transform .15s ease-out, box-shadow .5s, border-color .4s, opacity 1s, translate 1s';
+      card.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * 6}deg) rotateY(${(x - 0.5) * 7}deg) translateY(-4px)`;
+      card.style.setProperty('--mx', (x * 100) + '%'); card.style.setProperty('--my', (y * 100) + '%');
+    });
+    card.addEventListener('pointerleave', () => { card.style.transition = 'transform .8s cubic-bezier(.22,1,.36,1), box-shadow .5s, border-color .4s'; card.style.transform = ''; });
+  });
+
+  // hero mouse parallax for decorations
+  const hero = document.querySelector('.hero');
+  const depthEls = [...hero.querySelectorAll('[data-depth]')];
+  let hx = 0, hy = 0, thx = 0, thy = 0;
+  hero.addEventListener('pointermove', (e) => { thx = e.clientX / innerWidth - .5; thy = e.clientY / innerHeight - .5; });
+  hero.addEventListener('pointerleave', () => { thx = 0; thy = 0; });
+  const heroLoop = () => {
+    hx = lerp(hx, thx, .06); hy = lerp(hy, thy, .06);
+    depthEls.forEach(el => { const d = parseFloat(el.dataset.depth); el.style.translate = `${(hx * d * 22).toFixed(2)}px ${(hy * d * 22).toFixed(2)}px`; });
+    requestAnimationFrame(heroLoop);
+  };
+  requestAnimationFrame(heroLoop);
+}
+})();

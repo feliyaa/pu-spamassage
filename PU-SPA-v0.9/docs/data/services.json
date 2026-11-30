@@ -1,0 +1,85 @@
+{
+  "services": [
+    {
+      "name": "Back, Neck & Shoulder Massage",
+      "description": "Targeted relief for tension and stiffness in the upper body.",
+      "duration": "30 mins",
+      "price": "$35"
+    },
+    {
+      "name": "Remedial Massage",
+      "description": "A therapeutic treatment designed to reduce muscle pain, improve mobility, and assist recovery.",
+      "duration": "60 mins",
+      "price": "$65"
+    },
+    {
+      "name": "Deep Tissue Massage",
+      "description": "Firm-pressure massage focusing on deeper layers of muscle tissue to relieve tension.",
+      "duration": "60 mins",
+      "price": "$70"
+    },
+    {
+      "name": "Balinese Massage",
+      "description": "A traditional Indonesian massage combining gentle stretches, acupressure, and aromatherapy for full-body relaxation.",
+      "duration": "60 mins",
+      "price": "$65"
+    },
+    {
+      "name": "Hot Stone Massage",
+      "description": "Warm volcanic stones are used to ease muscle tension, improve circulation, and promote deep relaxation.",
+      "duration": "60 mins",
+      "price": "$80"
+    },
+    {
+      "name": "Foot Reflexology",
+      "description": "Pressure-point massage focused on the feet to encourage relaxation and overall wellbeing.",
+      "duration": "60 mins",
+      "price": "$60"
+    },
+    {
+      "name": "Face Totok Massage",
+      "description": "Traditional Indonesian facial acupressure treatment that promotes relaxation and enhances natural radiance.",
+      "duration": "60 mins",
+      "price": "$50"
+    },
+    {
+      "name": "Body Scrub",
+      "description": "Exfoliating body treatment that removes dead skin cells and leaves your skin feeling smooth and refreshed.",
+      "duration": "60 mins",
+      "price": "$60"
+    }
+  ],
+  "packages": [
+    {
+      "name": "Relax Ritual",
+      "items": [
+        "Body Massage",
+        "Foot Reflexology"
+      ],
+      "duration": "90 MINS",
+      "price": "$90",
+      "featured": false
+    },
+    {
+      "name": "Rejuvenate Ritual",
+      "items": [
+        "Body Massage",
+        "Foot Reflexology",
+        "Face Totok"
+      ],
+      "duration": "105 MINS",
+      "price": "$110",
+      "featured": true
+    },
+    {
+      "name": "Glow Ritual",
+      "items": [
+        "Body Massage",
+        "Body Scrub"
+      ],
+      "duration": "105 MINS",
+      "price": "$115",
+      "featured": false
+    }
+  ]
+}
