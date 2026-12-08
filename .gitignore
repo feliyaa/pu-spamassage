@@ -1,0 +1,5 @@
+# Private setup values (admin emails etc.): never commit; the repo is public
+PRIVATE-SETUP-VALUES.md
+**/PRIVATE-SETUP-VALUES.md
+# local tooling
+node_modules/

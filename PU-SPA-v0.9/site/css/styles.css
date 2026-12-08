@@ -723,3 +723,143 @@ a:hover>.btn-arrow::after,button:hover>.btn-arrow::after{transform:none}
 .script-accent{font-family:var(--script);font-size:1.9em;line-height:1;letter-spacing:0;text-transform:none;font-weight:400;color:var(--rose)}
 .hero-foot .script-accent{font-size:26px;color:var(--rose)}
 .footer .script-accent{font-size:30px;color:var(--gold-soft);display:inline-block;margin-bottom:6px}
+
+
+/* =====================================================================
+   v1.0 — live prices, therapist offer, client reviews
+   ===================================================================== */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* treatment menu: sub-group header + treatments with several lengths */
+.treatments-group{margin-top:26px;border-top:1px solid var(--line);color:var(--gold-ink)}
+.treatment-meta.is-multi{flex-direction:column;align-items:flex-end;gap:8px}
+.treatment-meta .tm-opt{display:flex;align-items:baseline;gap:14px}
+.treatment-meta.is-multi strong{font-size:22px}
+.package-prices{display:flex;gap:18px;flex-wrap:wrap}
+.package-prices strong{font-size:30px!important}
+
+/* booking form: therapist field + live price summary */
+.nav-links.open a:nth-of-type(6){transition-delay:.55s}
+.price-summary{margin-top:20px;padding:16px 18px;border-radius:16px;background:var(--cream);border:1px solid var(--line);transition:background .4s,border-color .4s}
+.price-summary.is-empty{background:transparent;border-style:dashed}
+.price-summary.has-discount{background:linear-gradient(135deg,var(--blush),var(--cream));border-color:#E6C6C0}
+.price-summary.ps-pulse{animation:psPulse .6s var(--ease)}
+@keyframes psPulse{0%{transform:scale(.985)}100%{transform:none}}
+.ps-line{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:13.5px;color:var(--ink);padding:3px 0}
+.ps-line span:first-child{min-width:0}
+.ps-treat span:first-child{font-weight:600;color:var(--deep)}
+.has-discount .ps-orig{text-decoration:line-through;text-decoration-color:var(--rose);color:var(--muted)}
+.ps-disc{color:var(--rose);font-weight:700}
+.ps-muted{color:var(--muted)}
+.ps-total{margin-top:6px;padding-top:10px;border-top:1px dashed #DCC6BA;font-weight:700;color:var(--deep)}
+.ps-total strong{font:500 30px/1 var(--serif);color:var(--deep);letter-spacing:-.02em}
+.ps-hint,.ps-note{margin:0;font-size:12.5px;color:var(--muted)}
+.ps-note{margin-top:8px;font-size:11.5px}
+.ps-note::before{content:"✦";color:var(--gold-ink);margin-right:6px}
+
+/* therapist offer banner (under the booking form) */
+.staff-promo{position:relative;margin-top:64px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:26px;padding:28px 32px;border-radius:24px;border:1px solid rgba(226,201,160,.32);background:linear-gradient(120deg,rgba(255,255,255,.07),rgba(255,255,255,.02));overflow:hidden;isolation:isolate}
+.staff-promo::before{content:"";position:absolute;inset:-40% auto -40% -10%;width:45%;background:radial-gradient(circle,rgba(226,201,160,.22),transparent 65%);z-index:-1;animation:promoGlow 7s ease-in-out infinite alternate}
+@keyframes promoGlow{to{transform:translateX(160%)}}
+.staff-promo .promo-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--deep);box-shadow:0 0 0 8px rgba(226,201,160,.12)}
+.staff-promo .promo-icon svg{width:28px;height:28px}
+.staff-promo h3{font:400 32px/1.1 var(--serif);margin:6px 0 6px;color:var(--paper);letter-spacing:-.02em}
+.staff-promo h3 em{color:var(--gold-soft)}
+.staff-promo p{margin:0;color:rgba(251,244,238,.78);font-size:14px;max-width:520px}
+.staff-promo .eyebrow::before{display:none}
+
+/* client reviews */
+.reviews-layout{display:grid;grid-template-columns:340px 1fr;gap:48px;align-items:start}
+.reviews-summary{position:sticky;top:110px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:34px 30px;text-align:center;box-shadow:var(--shadow-sm)}
+.rv-score strong{display:block;font:400 76px/1 var(--serif);color:var(--deep);letter-spacing:-.04em}
+.rv-score.is-empty strong{color:var(--line)}
+.stars{display:inline-flex;gap:3px;font-size:18px;line-height:1;color:var(--line)}
+.stars .on{color:var(--gold)}
+.rv-score .stars{margin-top:10px;font-size:22px}
+.rv-count{margin:14px 0 22px;font-size:13.5px;color:var(--muted)}
+.rv-open{width:100%;justify-content:space-between}
+.rv-disclaimer{margin:14px 0 0;font-size:11px;letter-spacing:.06em;color:var(--muted)}
+.reviews-list{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.review-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;padding:26px 24px 22px;display:flex;flex-direction:column;gap:14px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.review-card::before{content:"\201C";position:absolute;right:18px;bottom:-18px;font:400 80px/1 var(--serif);color:var(--blush);opacity:.7;pointer-events:none}
+.review-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.review-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.review-top time{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+.review-text{margin:0;font-size:14.5px;line-height:1.7;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}
+.review-name{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.review-name strong{font-size:13.5px;color:var(--deep);overflow-wrap:anywhere}
+.review-avatar{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--blush);color:var(--rose);font:500 15px var(--serif)}
+.rv-empty{grid-column:1/-1;text-align:center;padding:56px 24px;border:1.5px dashed var(--line);border-radius:var(--radius);background:rgba(255,250,245,.6)}
+.rv-empty img{margin:0 auto 14px;opacity:.6}
+.rv-empty h3{font:400 26px var(--serif);color:var(--deep);margin:0 0 8px}
+.rv-empty p{margin:0;color:var(--muted);font-size:14px}
+.btn-more{margin:22px auto 0;display:block;border:1px solid var(--line);background:transparent;border-radius:40px;padding:12px 24px;font-size:12.5px;font-weight:700;color:var(--deep);transition:background .3s,color .3s}
+.btn-more:hover{background:var(--deep);color:var(--paper)}
+
+/* review dialog */
+.review-dialog{width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:0;border:0;border-radius:28px;background:var(--paper);color:var(--ink);box-shadow:0 40px 90px -30px rgba(40,20,26,.55);overflow:auto}
+.review-dialog::backdrop{background:rgba(52,28,36,.5);backdrop-filter:blur(4px)}
+.review-dialog[open]{animation:dlgIn .5s var(--ease)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.rd-inner{position:relative;padding:40px 36px 34px}
+.rd-close{position:absolute;right:16px;top:16px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--white);font-size:22px;line-height:1;color:var(--deep);transition:transform .4s var(--ease),background .3s}
+.rd-close:hover{transform:rotate(90deg);background:var(--blush)}
+.review-dialog .eyebrow{color:var(--gold-ink)}
+.review-dialog h2{font-size:38px;margin:10px 0 10px;color:var(--deep)}
+.review-dialog h2 em{color:var(--rose)}
+.rd-lead{margin:0 0 22px;font-size:13.5px;color:var(--muted)}
+.review-dialog .field{margin-bottom:16px}
+.review-dialog fieldset{border:0;padding:0;margin:0 0 16px}
+.review-dialog legend{font-size:11.5px;font-weight:700;color:var(--deep);margin-bottom:7px;padding:0}
+.star-input{position:relative;display:inline-flex;flex-direction:row-reverse;gap:4px}
+.star-input input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.star-input label{width:42px;height:42px;display:grid;place-items:center;cursor:pointer;font-size:0;border-radius:12px;transition:transform .3s var(--ease),background .3s}
+.star-input label::before{content:"★";font-size:32px;line-height:1;color:var(--line);transition:color .2s}
+.star-input label:hover{transform:scale(1.12)}
+.star-input input:checked~label::before,.star-input label:hover::before,.star-input label:hover~label::before{color:var(--gold)}
+.star-input input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.rv-counter{position:absolute;right:12px;bottom:10px;font-size:10.5px;color:var(--muted);pointer-events:none}
+.hp-field{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.rd-error{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#F6DADA;color:#8E2F2F;font-size:13px}
+.review-dialog .submit-btn{margin-top:6px}
+.review-dialog .submit-btn.is-loading .btn-arrow{animation:spinArrow 1s linear infinite}
+@keyframes spinArrow{to{transform:rotate(360deg)}}
+.rd-done{text-align:center;padding:16px 0 4px}
+.rd-tick{width:72px;height:72px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:var(--blush);color:var(--rose);animation:tickPop .7s var(--ease)}
+.rd-tick svg{width:30px;height:30px}
+.rd-tick.is-muted{background:var(--cream);color:var(--muted)}
+@keyframes tickPop{from{transform:scale(.4);opacity:0}}
+.rd-done p{color:var(--muted);margin:0 auto 22px;max-width:380px}
+.has-cursor .review-dialog,.has-cursor .review-dialog a,.has-cursor .review-dialog button,.has-cursor .review-dialog label{cursor:pointer}
+.has-cursor .review-dialog input,.has-cursor .review-dialog textarea{cursor:text}
+.has-cursor .review-dialog{cursor:auto}
+
+@media (max-width:1100px){.reviews-layout{grid-template-columns:300px 1fr;gap:32px}}
+@media (max-width:960px){
+  .reviews-layout{grid-template-columns:1fr}
+  .reviews-summary{position:relative;top:0;display:grid;grid-template-columns:auto 1fr;gap:6px 24px;text-align:left;align-items:center}
+  .reviews-summary>#reviewsSummary{display:contents}
+  .rv-score{grid-row:1/3}
+  .rv-count{margin:0}
+  .rv-open{grid-column:1/-1;margin-top:14px}
+  .rv-disclaimer{grid-column:1/-1;text-align:center}
+  .staff-promo{grid-template-columns:auto 1fr;margin-top:48px}
+  .staff-promo .promo-btn{grid-column:1/-1;justify-self:start}
+}
+@media (max-width:640px){
+  .form-grid>.field.f-service,.form-grid>.field.f-therapist,.form-grid>.field.f-notes,.form-grid>.field.f-guests{grid-column:1/-1}
+  .form-grid>.field.f-date,.form-grid>.field.f-time{grid-column:span 3}
+  .reviews-list{grid-template-columns:1fr}
+  .reviews-summary{padding:26px 22px}
+  .rv-score strong{font-size:60px}
+  .staff-promo{grid-template-columns:1fr;padding:26px 22px;gap:16px;margin-top:40px}
+  .staff-promo .promo-icon{width:54px;height:54px}
+  .staff-promo h3{font-size:28px}
+  .staff-promo .promo-btn{width:100%;justify-content:space-between}
+  .rd-inner{padding:34px 22px 26px}
+  .review-dialog h2{font-size:32px}
+  .ps-total strong{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  .staff-promo::before,.price-summary.ps-pulse,.review-dialog[open],.rd-tick{animation:none}
+}

@@ -1,3 +1,14 @@
+# v1.0 — 8 Dec 2026 (dynamic backend)
+- Prices, treatments, therapists and settings come from a private Google Sheet through a Google Apps Script API. The built-in price list (`js/fallback-data.js`) is used whenever the API is empty or unreachable.
+- Prices updated to the Instagram menu, and a Waxing group added (under arm, half legs, full legs).
+- Booking form: **Therapist** field (PU SPA senior, Niki 10% off) and a live price summary. The WhatsApp message now includes the original price, the discount and the final price.
+- "10% off with Niki" offer banner under the booking form (switchable from the admin page).
+- **Client reviews**: a section plus a "Leave a review" form. Reviews are held for approval in the admin page, with an empty state and no sample reviews. They're labelled as submitted on this site, not Google.
+- Admin web app (Google sign-in, allowlist in Script Properties): Treatments, Therapists (+ price checker), Reviews, Settings. Every save refreshes the website's data immediately.
+- Security: server-side validation, honeypot, minimum fill time, rate limit, duplicate check, lock, formula-injection guard, and text-only rendering.
+- Domain filled in: robots.txt, sitemap.xml, canonical, og:url, and an absolute og:image / twitter:image.
+- Nav and footer "Reviews" links. Mobile form order: guests full width, date + time side by side.
+
 # v0.9 — 30 Nov 2026 (launch build)
 
 - **Brand palette:** replaced the green theme with the client's palette: ivory/cream backgrounds, blush panels, dusty rose headings and accents, deep plum-brown for dark panels and buttons, and muted gold lines and marks. Applied to CSS variables, shadows, decorative SVGs, theme-color, the web manifest, the app icons and the share image. Text contrast checked against WCAG AA.

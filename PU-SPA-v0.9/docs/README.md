@@ -1,4 +1,7 @@
-# PU-SPA MASSAGE — website v0.9 (launch build)
+# PU-SPA MASSAGE — website v1.0 (Sheet-managed prices, therapist discount, client reviews)
+
+> **v1.0:** prices, treatments, therapists and settings can now be managed from a private Google Sheet and a phone-friendly admin page, with client reviews moderated there too. Start with **`LAUNCH-CHECKLIST.md`**, then `SETUP.md` (Google setup), `OWNER-GUIDE.md` (for the owner), `TESTING.md`, `IMPLEMENTATION-PLAN.md` and `CHANGED-FILES.md`. With `apiUrl` empty in `index.html`, the site runs on its built-in price list (fallback mode), so it can go live before the Google setup. The notes below are from v0.9 and still apply, except that the domain and share-image steps are now done.
+
 
 The zip has two folders:
 
@@ -7,13 +10,13 @@ The zip has two folders:
 
 To preview locally, open `site/index.html`, or run `python -m http.server 8000` inside `site/` and go to http://localhost:8000.
 
-## Before going live: replace `{{DOMAIN}}`
-Two files use a `{{DOMAIN}}` token. Replace it with the bare domain (e.g. `puspamassage.com.au`, without `https://` or a trailing slash):
+## Domain (done in v1.0)
+Done in v1.0: both files now use `https://pu-spamassage.com`. Originally, two files used a `{{DOMAIN}}` token. Replace it with the bare domain (e.g. `puspamassage.com.au`, without `https://` or a trailing slash):
 - `site/robots.txt`: the `Sitemap:` line
 - `site/sitemap.xml`: the `<loc>` line
 
 ## Share image (Open Graph)
-`index.html` points `og:image` / `twitter:image` at `assets/social/og-image.jpg` (a relative path). Most platforms (Facebook, X, LinkedIn, WhatsApp) need an absolute URL. Once the domain is live, change both to `https://YOUR-DOMAIN/assets/social/og-image.jpg`. A comment in the `<head>` marks the spot.
+`index.html` points `og:image` / `twitter:image` at `assets/social/og-image.jpg` (a relative path). Most platforms (Facebook, X, LinkedIn, WhatsApp) need an absolute URL. **Done in v1.0:** both now point at `https://pu-spamassage.com/assets/social/og-image.jpg`.
 
 ## 404 page
 `site/404.html` is a self-contained "page not found" page with inline styles and no asset links, so it renders correctly at any URL depth. Netlify, Cloudflare Pages and GitHub Pages use it automatically. On Apache/cPanel, add `ErrorDocument 404 /404.html` to `.htaccess`.

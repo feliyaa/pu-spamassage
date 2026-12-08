@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PU-SPA Admin</title>
+<style>
+:root{--cream:#F8F1EA;--paper:#FFFAF5;--blush:#F3DFDA;--rose:#8E4252;--rose-2:#9C4757;--deep:#4E2C35;--gold:#B0894F;--gold-ink:#83622F;--ink:#3F2A2E;--muted:#74605E;--line:#E8D8CE;--ok:#3F7A57;--bad:#A23B3B;
+  --serif:'Playfair Display',Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:var(--deep);color:#FBF4EE;padding:14px 18px 0}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:980px;margin:auto}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font:500 22px var(--serif);letter-spacing:.02em}
+.brand span{font-size:10px;letter-spacing:.24em;opacity:.7}
+.who{font-size:12px;opacity:.75;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50vw}
+.tabs{display:flex;gap:4px;max-width:980px;margin:12px auto 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:transparent;color:rgba(251,244,238,.75);padding:12px 14px;border-radius:12px 12px 0 0;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+.tab[aria-selected="true"]{background:var(--cream);color:var(--deep)}
+.count{background:var(--rose);color:#fff;border-radius:20px;font-size:11px;padding:1px 8px;min-width:22px;text-align:center}
+main{max-width:980px;margin:auto;padding:20px 16px 120px}
+h2{font:500 26px var(--serif);color:var(--deep);margin:6px 0 4px}
+.lead{color:var(--muted);margin:0 0 18px;font-size:14px}
+.group-title{font-size:11px;font-weight:700;letter-spacing:.2em;color:var(--gold-ink);text-transform:uppercase;margin:26px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.card.off{opacity:.62}
+.card-main{flex:1;min-width:0}
+.card h3{margin:0;font:500 18px var(--serif);color:var(--deep)}
+.meta{font-size:13px;color:var(--muted);margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:3px 10px;background:#fff}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:20px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.tag.warn{background:#FCEBD3;color:#8A5A12}.tag.off{background:#EEE;color:#666}.tag.pending{background:#FCEBD3;color:#8A5A12}.tag.approved{background:#DDEFE3;color:var(--ok)}.tag.rejected{background:#F6DADA;color:var(--bad)}.tag.promo{background:var(--blush);color:var(--rose)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px;min-height:44px}
+.btn.primary{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.rose{background:var(--rose);border-color:var(--rose);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--bad);border-color:#E7C4C4}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+.add{width:100%;border:1.5px dashed var(--line);background:transparent;border-radius:16px;padding:14px;font-weight:600;color:var(--rose);min-height:52px}
+.switch{position:relative;width:48px;height:28px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:1;cursor:pointer}
+.switch span{position:absolute;inset:0;background:#D9CFC8;border-radius:20px;transition:.2s}
+.switch span::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span::after{transform:translateX(20px)}
+.switch input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+label.f{display:block;font-size:12.5px;font-weight:700;color:var(--deep);margin:14px 0 6px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:400}
+input[type=text],input[type=number],input[type=tel],select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font-size:16px;min-height:46px}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(176,137,79,.15)}
+.opt{display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:8px;align-items:end;margin-bottom:8px}
+.opt small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.opt .x{height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;color:var(--bad);font-size:20px}
+.row-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row-toggle:first-of-type{border-top:0}
+.row-toggle b{display:block;font-size:14px;color:var(--deep)}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 16px 16px;margin-bottom:14px}
+details summary{cursor:pointer;font-weight:700;color:var(--rose);margin-top:16px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(40,22,28,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet-box{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-shadow:0 -20px 60px rgba(0,0,0,.25)}
+@media (min-width:700px){.sheet{align-items:center}.sheet-box{border-radius:22px}}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet-head h2{margin:0}
+.close{border:0;background:#fff;border-radius:50%;width:40px;height:40px;font-size:20px;border:1px solid var(--line)}
+.sheet-foot{position:sticky;bottom:-24px;background:var(--cream);padding:14px 0 4px;margin-top:18px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filter{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 14px;font-weight:600;font-size:13px;min-height:40px}
+.filter[aria-pressed="true"]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.review{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:10px}
+.review-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.stars{color:var(--gold);letter-spacing:2px;font-size:16px}
+.review p{white-space:pre-wrap;word-break:break-word;margin:10px 0 12px}
+.quote{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quote-out{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.quote-out div b{display:block;font:500 22px var(--serif);color:var(--deep)}
+.quote-out div span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:34px 10px;border:1.5px dashed var(--line);border-radius:16px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--deep);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:80;transition:.25s;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.err{background:var(--bad)}
+.loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:60px 0;color:var(--muted)}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--rose);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.err-box{background:#F6DADA;color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.opt{grid-template-columns:1fr 1fr 44px}.opt .lbl{grid-column:1/-1;order:3}.quote{grid-template-columns:1fr}.quote-out{grid-template-columns:1fr 1fr}.card{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><b>PU-SPA</b><span>ADMIN</span></div>
+    <div class="who" id="who"></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="services" aria-selected="true">Treatments</button>
+    <button class="tab" role="tab" data-tab="staff" aria-selected="false">Therapists</button>
+    <button class="tab" role="tab" data-tab="reviews" aria-selected="false">Reviews <span class="count" id="pendingCount" hidden></span></button>
+    <button class="tab" role="tab" data-tab="settings" aria-selected="false">Settings</button>
+  </nav>
+</header>
+<main id="app"><div class="loading"><span class="spin"></span>Loading your data…</div></main>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box" id="sheetBox"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+var state = { data: null, tab: 'services', reviewFilter: 'pending' };
+var CAT_LABEL = { massage: 'Massage & body treatments', waxing: 'Waxing', ritual: 'Spa rituals (packages)' };
+var app = document.getElementById('app');
+
+/* ---------- helpers: every piece of user data goes through textContent ---------- */
+function h(tag, attrs, kids) {
+  var el = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k === 'text') el.textContent = v;
+    else if (k === 'class') el.className = v;
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = !!v;
+    else el.setAttribute(k, v === true ? '' : v);
+  });
+  (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return el;
+}
+function call(fn) {
+  var args = [].slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) { reject(e && e.message ? e : new Error(String(e))); });
+    r[fn].apply(r, args);
+  });
+}
+function money(n) { var c = Math.round(Number(n) * 100); return '$' + (c % 100 === 0 ? c / 100 : (c / 100).toFixed(2)); }
+function toast(msg, isErr) {
+  var t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = 'toast'; }, isErr ? 6000 : 2800);
+}
+function cleanErr(e) { return String(e && e.message || e).replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''); }
+function busy(btn, on, label) { if (!btn) return; btn.disabled = on; if (on) { btn.dataset.l = btn.textContent; btn.textContent = label || 'Saving…'; } else if (btn.dataset.l) btn.textContent = btn.dataset.l; }
+function switchEl(checked, onchange, label) {
+  return h('label', { class: 'switch' }, [h('input', { type: 'checkbox', checked: checked, onchange: onchange, 'aria-label': label }), h('span', { 'aria-hidden': 'true' })]);
+}
+function stars(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆'; return s; }
+function fmtDate(iso) { var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return ''; var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2] - 1]; return +m[3] + ' ' + mo + ' ' + m[1]; }
+
+function load() {
+  return call('adminGetData').then(function (d) {
+    state.data = d;
+    document.getElementById('who').textContent = d.email;
+    var pending = d.reviews.filter(function (r) { return r.moderation_status === 'pending'; }).length;
+    var pc = document.getElementById('pendingCount'); pc.hidden = !pending; pc.textContent = pending;
+    render();
+  }).catch(function (e) {
+    app.replaceChildren(h('div', { class: 'err-box', text: 'Could not load: ' + cleanErr(e) }), h('p', {}, [h('button', { class: 'btn', text: 'Try again', onclick: function () { location.reload(); } })]));
+  });
+}
+function render() {
+  document.querySelectorAll('.tab').forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.tab === state.tab)); });
+  var views = { services: viewServices, staff: viewStaff, reviews: viewReviews, settings: viewSettings };
+  app.replaceChildren.apply(app, views[state.tab]());
+}
+document.querySelectorAll('.tab').forEach(function (t) { t.addEventListener('click', function () { state.tab = t.dataset.tab; render(); window.scrollTo(0, 0); }); });
+
+/* ================================================================ treatments */
+function viewServices() {
+  var out = [h('h2', { text: 'Treatments & prices' }), h('p', { class: 'lead', text: 'Saved changes show on the website straight away: just refresh the website. Switch a treatment off to hide it without deleting it.' })];
+  Object.keys(CAT_LABEL).forEach(function (cat) {
+    var list = state.data.services.filter(function (s) { return s.category === cat; });
+    out.push(h('div', { class: 'group-title', text: CAT_LABEL[cat] }));
+    if (!list.length) out.push(h('div', { class: 'empty', text: 'Nothing here yet.' }));
+    list.forEach(function (s) {
+      var chips = (s.options || []).map(function (o) {
+        var label = o.duration_label || (o.duration_minutes ? o.duration_minutes + ' mins' : '');
+        return h('span', { class: 'chip', text: (label ? label + ' · ' : '') + money(o.price) + (o.active ? '' : ' (hidden)') });
+      });
+      out.push(h('div', { class: 'card' + (s.active ? '' : ' off') }, [
+        h('div', { class: 'card-main' }, [
+          h('h3', {}, [s.service_name, !s.active ? h('span', { class: 'tag off', text: 'Hidden' }) : null, !String(s.description || '').trim() ? h('span', { class: 'tag warn', text: 'Needs description' }) : null]),
+          s.description ? h('div', { class: 'meta', text: s.description }) : null,
+          h('div', { class: 'chips' }, chips)
+        ]),
+        h('div', { class: 'btn-row', style: 'flex-direction:column;align-items:flex-end' }, [
+          switchEl(s.active, function (e) {
+            var el = e.target; el.disabled = true;
+            call('adminSetServiceActive', s.service_id, el.checked).then(function () { toast(el.checked ? 'Shown on website' : 'Hidden from website'); return load(); })
+              .catch(function (err) { el.checked = !el.checked; el.disabled = false; toast(cleanErr(err), true); });
+          }, 'Show ' + s.service_name + ' on the website'),
+          h('button', { class: 'btn', text: 'Edit', onclick: function () { editService(s); } })
+        ])
+      ]));
+    });
+  });
+  out.push(h('div', { style: 'height:14px' }), h('button', { class: 'add', text: '+ Add a new treatment', onclick: function () { editService(null); } }));
+  return out;
+}
+
+function openSheet(title, body, foot) {
+  var box = document.getElementById('sheetBox');
+  box.replaceChildren(h('div', { class: 'sheet-head' }, [h('h2', { id: 'sheetTitle', text: title }), h('button', { class: 'close', 'aria-label': 'Close', text: '×', onclick: closeSheet })]), body, h('div', { class: 'sheet-foot' }, foot));
+  document.getElementById('sheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  var first = box.querySelector('input,select,textarea'); if (first) first.focus();
+}
+function closeSheet() { document.getElementById('sheet').classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('sheet').addEventListener('click', function (e) { if (e.target.id === 'sheet') closeSheet(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
+function editService(s) {
+  var isNew = !s;
+  s = s || { service_id: '', service_name: '', description: '', category: 'massage', active: true, icon: 'flower', image: 'towels', badge: '', options: [{ duration_minutes: 60, duration_label: '', price: '', active: true }] };
+  var name = h('input', { type: 'text', id: 'f-name', value: s.service_name, maxlength: 80, required: true });
+  var cat = h('select', { id: 'f-cat' }, Object.keys(CAT_LABEL).map(function (c) { var o = h('option', { value: c, text: CAT_LABEL[c] }); if (c === s.category) o.selected = true; return o; }));
+  var desc = h('textarea', { id: 'f-desc', maxlength: 400 }); desc.value = s.description || '';
+  var optsBox = h('div');
+  function optRow(o) {
+    var row = h('div', { class: 'opt' }, [
+      h('label', {}, [h('small', { text: 'Minutes' }), h('input', { type: 'number', inputmode: 'numeric', min: 1, max: 600, step: 1, value: o.duration_minutes === '' ? '' : o.duration_minutes, 'data-k': 'duration_minutes', placeholder: 'e.g. 60' })]),
+      h('label', {}, [h('small', { text: 'Price ($)' }), h('input', { type: 'number', inputmode: 'decimal', min: 0, max: 10000, step: '0.01', value: o.price, 'data-k': 'price', placeholder: 'e.g. 70', required: true })]),
+      h('label', { class: 'lbl' }, [h('small', { text: 'Label (optional)' }), h('input', { type: 'text', maxlength: 40, value: o.duration_label || '', 'data-k': 'duration_label', placeholder: 'e.g. Short session' })]),
+      h('button', { type: 'button', class: 'x', 'aria-label': 'Remove this time and price', text: '×', onclick: function () { if (optsBox.children.length > 1) row.remove(); else toast('A treatment needs at least one price.', true); } })
+    ]);
+    row.dataset.id = o.option_id || '';
+    row.dataset.active = o.active === false ? '0' : '1';
+    return row;
+  }
+  (s.options && s.options.length ? s.options : [{ duration_minutes: '', price: '', active: true }]).forEach(function (o) { optsBox.appendChild(optRow(o)); });
+  var badge = h('input', { type: 'text', id: 'f-badge', maxlength: 40, value: s.badge || '', placeholder: 'e.g. SIGNATURE EXPERIENCE' });
+  var icon = h('select', { id: 'f-icon' }, state.data.meta.icons.map(function (i) { var o = h('option', { value: i, text: i }); if (i === s.icon) o.selected = true; return o; }));
+  var img = h('select', { id: 'f-img' }, state.data.meta.images.map(function (i) { var o = h('option', { value: i, text: i }); if (i === s.image) o.selected = true; return o; }));
+  var active = h('input', { type: 'checkbox', id: 'f-active', checked: s.active });
+  var err = h('div', { class: 'err-box', hidden: true });
+
+  var body = h('div', {}, [
+    h('label', { class: 'f', for: 'f-name', text: 'Treatment name' }), name,
+    h('label', { class: 'f', for: 'f-cat', text: 'Section on the website' }), cat,
+    h('label', { class: 'f', for: 'f-desc' }, ['Description', h('div', { class: 'hint', text: 'One or two sentences. For spa rituals, list what is included (e.g. Body Massage + Foot Reflexology).' })]), desc,
+    h('label', { class: 'f', text: 'Times and prices' }), h('div', { class: 'hint', style: 'margin:-2px 0 10px', text: 'Add more than one row if the treatment comes in different lengths (e.g. 60 and 90 minutes). Leave minutes empty if there is no set time.' }),
+    optsBox,
+    h('button', { type: 'button', class: 'btn ghost', text: '+ Add another time and price', onclick: function () { optsBox.appendChild(optRow({ duration_minutes: '', price: '', active: true })); } }),
+    h('div', { class: 'row-toggle', style: 'margin-top:12px' }, [h('div', {}, [h('b', { text: 'Show on website' }), h('span', { class: 'hint', text: 'Switch off to hide it without deleting.' })]), h('label', { class: 'switch' }, [active, h('span')])]),
+    h('details', {}, [h('summary', { text: 'Look and badge (optional)' }),
+      h('label', { class: 'f', for: 'f-badge' }, ['Ribbon text', h('div', { class: 'hint', text: 'Spa rituals only. A ritual with ribbon text is shown as the featured card.' })]), badge,
+      h('label', { class: 'f', for: 'f-icon', text: 'Icon' }), icon,
+      h('label', { class: 'f', for: 'f-img', text: 'Photo' }), img]),
+    err
+  ]);
+  var save = h('button', { class: 'btn primary', text: isNew ? 'Add treatment' : 'Save changes' });
+  save.addEventListener('click', function () {
+    var payload = {
+      service_id: s.service_id, service_name: name.value, description: desc.value, category: cat.value, active: active.checked,
+      sort_order: s.sort_order, icon: icon.value, image: img.value, badge: badge.value,
+      options: [].map.call(optsBox.children, function (row) {
+        var o = { option_id: row.dataset.id, active: row.dataset.active !== '0' };
+        row.querySelectorAll('[data-k]').forEach(function (i) { o[i.dataset.k] = i.value; });
+        return o;
+      })
+    };
+    err.hidden = true; busy(save, true);
+    call('adminSaveService', payload).then(function () { closeSheet(); toast('Saved. Refresh the website to see the change.'); return load(); })
+      .catch(function (e) { err.textContent = cleanErr(e); err.hidden = false; busy(save, false); });
+  });
+  var foot = [save];
+  if (!isNew) foot.unshift(h('button', { class: 'btn danger', text: 'Delete', onclick: function (e) {
+    if (!confirm('Delete "' + s.service_name + '" for good? (Tip: switching it off hides it instead.)')) return;
+    busy(e.target, true, 'Deleting…');
+    call('adminDeleteService', s.service_id).then(function () { closeSheet(); toast('Deleted.'); return load(); }).catch(function (x) { busy(e.target, false); toast(cleanErr(x), true); });
+  } }));
+  openSheet(isNew ? 'New treatment' : 'Edit treatment', body, foot);
+}
+
+/* ================================================================ therapists */
+function viewStaff() {
+  var out = [h('h2', { text: 'Therapists & discounts' }), h('p', { class: 'lead', text: 'Clients choose a therapist in the booking form. A discount only applies while its switch is on.' })];
+  state.data.staff.forEach(function (p) {
+    var pct = Number(p.discount_percentage) || 0;
+    out.push(h('div', { class: 'card' + (p.active ? '' : ' off') }, [
+      h('div', { class: 'card-main' }, [
+        h('h3', {}, [p.staff_name, !p.active ? h('span', { class: 'tag off', text: 'Not available' }) : null, p.discount_enabled && pct > 0 ? h('span', { class: 'tag promo', text: pct + '% off' }) : null]),
+        h('div', { class: 'meta', text: (p.position || '') + (pct > 0 ? ' · discount ' + pct + '%' + (p.discount_enabled ? ' (on)' : ' (off)') : '') })
+      ]),
+      h('button', { class: 'btn', text: 'Edit', onclick: function () { editStaff(p); } })
+    ]));
+  });
+  out.push(h('button', { class: 'add', text: '+ Add a therapist', onclick: function () { editStaff(null); } }));
+
+  // price checker
+  var optSel = h('select', { id: 'q-opt' });
+  state.data.services.filter(function (s) { return s.active; }).forEach(function (s) {
+    (s.options || []).filter(function (o) { return o.active; }).forEach(function (o) {
+      optSel.appendChild(h('option', { value: o.option_id, text: s.service_name + (o.duration_minutes ? ' — ' + o.duration_minutes + ' mins' : '') + ' (' + money(o.price) + ')' }));
+    });
+  });
+  var staffSel = h('select', { id: 'q-staff' }, state.data.staff.filter(function (p) { return p.active; }).map(function (p) { return h('option', { value: p.staff_id, text: p.staff_name }); }));
+  var res = h('div', { class: 'quote-out', hidden: true });
+  var btn = h('button', { class: 'btn rose', text: 'Check price', style: 'margin-top:12px' });
+  btn.addEventListener('click', function () {
+    busy(btn, true, 'Checking…');
+    call('adminQuote', optSel.value, staffSel.value).then(function (q) {
+      res.replaceChildren.apply(res, [['Price', q.original], ['Discount', q.discount], ['Saving', q.saving], ['Client pays', q.final]].map(function (x) { return h('div', {}, [h('span', { text: x[0] }), h('b', { text: x[1] })]); }));
+      res.hidden = false; busy(btn, false);
+    }).catch(function (e) { busy(btn, false); toast(cleanErr(e), true); });
+  });
+  out.push(h('div', { class: 'group-title', text: 'Price checker' }),
+    h('div', { class: 'panel' }, [h('p', { class: 'hint', style: 'margin:10px 0 0', text: 'Check a WhatsApp request: this is the correct price straight from your Sheet.' }),
+      h('div', { class: 'quote' }, [h('div', {}, [h('label', { class: 'f', for: 'q-opt', text: 'Treatment' }), optSel]), h('div', {}, [h('label', { class: 'f', for: 'q-staff', text: 'Therapist' }), staffSel])]),
+      btn, res]));
+  return out;
+}
+
+function editStaff(p) {
+  var isNew = !p;
+  p = p || { staff_id: '', staff_name: '', position: '', discount_percentage: 0, discount_enabled: false, active: true };
+  var name = h('input', { type: 'text', id: 's-name', maxlength: 40, value: p.staff_name });
+  var pos = h('input', { type: 'text', id: 's-pos', maxlength: 60, value: p.position, placeholder: 'e.g. Senior therapist' });
+  var pct = h('input', { type: 'number', id: 's-pct', min: 0, max: 90, step: '0.5', inputmode: 'decimal', value: p.discount_percentage });
+  var on = h('input', { type: 'checkbox', checked: p.discount_enabled });
+  var active = h('input', { type: 'checkbox', checked: p.active });
+  var err = h('div', { class: 'err-box', hidden: true });
+  var body = h('div', {}, [
+    h('label', { class: 'f', for: 's-name', text: 'Name shown to clients' }), name,
+    h('label', { class: 'f', for: 's-pos', text: 'Position' }), pos,
+    h('label', { class: 'f', for: 's-pct' }, ['Discount %', h('div', { class: 'hint', text: 'Use 0 for no discount. Example: 10 means 10% off.' })]), pct,
+    h('div', { class: 'row-toggle', style: 'margin-top:12px' }, [h('div', {}, [h('b', { text: 'Discount switched on' }), h('span', { class: 'hint', text: 'Off = full price, even if a % is entered.' })]), h('label', { class: 'switch' }, [on, h('span')])]),
+    h('div', { class: 'row-toggle' }, [h('div', {}, [h('b', { text: 'Available for booking' }), h('span', { class: 'hint', text: 'Off = hidden from the booking form.' })]), h('label', { class: 'switch' }, [active, h('span')])]),
+    err
+  ]);
+  var save = h('button', { class: 'btn primary', text: isNew ? 'Add therapist' : 'Save changes' });
+  save.addEventListener('click', function () {
+    err.hidden = true; busy(save, true);
+    call('adminSaveStaff', { staff_id: p.staff_id, staff_name: name.value, position: pos.value, discount_percentage: pct.value, discount_enabled: on.checked, active: active.checked, sort_order: p.sort_order })
+      .then(function () { closeSheet(); toast('Saved.'); return load(); })
+      .catch(function (e) { err.textContent = cleanErr(e); err.hidden = false; busy(save, false); });
+  });
+  var foot = [save];
+  if (!isNew) foot.unshift(h('button', { class: 'btn danger', text: 'Delete', onclick: function (e) {
+    if (!confirm('Delete ' + p.staff_name + '? (Tip: switching "Available" off hides them instead.)')) return;
+    busy(e.target, true, 'Deleting…');
+    call('adminDeleteStaff', p.staff_id).then(function () { closeSheet(); toast('Deleted.'); return load(); }).catch(function (x) { busy(e.target, false); toast(cleanErr(x), true); });
+  } }));
+  openSheet(isNew ? 'New therapist' : 'Edit therapist', body, foot);
+}
+
+/* ================================================================ reviews */
+function viewReviews() {
+  var all = state.data.reviews;
+  var by = function (st) { return all.filter(function (r) { return r.moderation_status === st; }); };
+  var approved = by('approved');
+  var avg = approved.length ? (approved.reduce(function (t, r) { return t + Number(r.rating); }, 0) / approved.length).toFixed(1) : '–';
+  var out = [h('h2', { text: 'Client reviews' }), h('p', { class: 'lead', text: 'New reviews wait here until you approve them. Only approved reviews appear on the website. Live: ' + approved.length + ' review' + (approved.length === 1 ? '' : 's') + ', average ' + avg + ' stars.' })];
+  var filters = h('div', { class: 'filters', role: 'group', 'aria-label': 'Filter reviews' }, [['pending', 'Waiting'], ['approved', 'Approved'], ['rejected', 'Rejected']].map(function (f) {
+    return h('button', { class: 'filter', 'aria-pressed': String(state.reviewFilter === f[0]), text: f[1] + ' (' + by(f[0]).length + ')', onclick: function () { state.reviewFilter = f[0]; render(); } });
+  }));
+  out.push(filters);
+  var list = by(state.reviewFilter);
+  if (!list.length) out.push(h('div', { class: 'empty', text: state.reviewFilter === 'pending' ? 'No reviews waiting. You are all caught up.' : 'Nothing here.' }));
+  list.forEach(function (r) {
+    var act = function (btn, fn, arg, msg) {
+      busy(btn, true, '…');
+      call(fn, r.review_id, arg).then(function () { toast(msg); return load(); }).catch(function (e) { busy(btn, false); toast(cleanErr(e), true); });
+    };
+    var btns = [];
+    if (r.moderation_status !== 'approved') btns.push(h('button', { class: 'btn ok', text: 'Approve', onclick: function (e) { act(e.target, 'adminSetReviewStatus', 'approved', 'Approved — now live on the website.'); } }));
+    if (r.moderation_status !== 'rejected') btns.push(h('button', { class: 'btn', text: r.moderation_status === 'approved' ? 'Unpublish' : 'Reject', onclick: function (e) { act(e.target, 'adminSetReviewStatus', 'rejected', 'Hidden from the website.'); } }));
+    btns.push(h('button', { class: 'btn danger', text: 'Delete', onclick: function (e) { if (confirm('Delete this review for good?')) act(e.target, 'adminDeleteReview', undefined, 'Deleted.'); } }));
+    out.push(h('article', { class: 'review' }, [
+      h('div', { class: 'review-head' }, [
+        h('div', {}, [h('b', { text: r.customer_name }), h('span', { class: 'tag ' + r.moderation_status, text: r.moderation_status })]),
+        h('span', { class: 'stars', 'aria-label': r.rating + ' out of 5 stars', text: stars(Number(r.rating)) })
+      ]),
+      h('div', { class: 'meta', text: fmtDate(r.created_at) }),
+      h('p', { text: r.review_text }),
+      h('div', { class: 'btn-row' }, btns)
+    ]));
+  });
+  return out;
+}
+
+/* ================================================================ settings */
+function viewSettings() {
+  var s = state.data.settings;
+  var wa = h('input', { type: 'tel', id: 'st-wa', value: s.whatsapp_number, inputmode: 'numeric', maxlength: 16 });
+  var promoOn = h('input', { type: 'checkbox', checked: String(s.promo_enabled) !== 'false' && s.promo_enabled !== false });
+  var promo = h('textarea', { id: 'st-promo', maxlength: 220, placeholder: 'Leave empty for the automatic wording' }); promo.value = s.promo_text || '';
+  var revOn = h('input', { type: 'checkbox', checked: String(s.reviews_enabled) !== 'false' && s.reviews_enabled !== false });
+  var note = h('input', { type: 'text', id: 'st-note', maxlength: 200, value: s.price_note || '' });
+  var err = h('div', { class: 'err-box', hidden: true });
+  var save = h('button', { class: 'btn primary', text: 'Save settings', style: 'margin-top:16px;width:100%' });
+  save.addEventListener('click', function () {
+    err.hidden = true; busy(save, true);
+    call('adminSaveSettings', { whatsapp_number: wa.value, promo_enabled: promoOn.checked, promo_text: promo.value, reviews_enabled: revOn.checked, price_note: note.value })
+      .then(function () { toast('Settings saved.'); busy(save, false); return load(); })
+      .catch(function (e) { err.textContent = cleanErr(e); err.hidden = false; busy(save, false); });
+  });
+  var refresh = h('button', { class: 'btn', text: 'Refresh website now', style: 'width:100%;margin-top:10px' });
+  refresh.addEventListener('click', function () { busy(refresh, true, 'Refreshing…'); call('adminClearCache').then(function () { toast('Done. Reload the website to see your latest changes.'); busy(refresh, false); }).catch(function (e) { busy(refresh, false); toast(cleanErr(e), true); }); });
+  return [
+    h('h2', { text: 'Website settings' }),
+    h('div', { class: 'panel' }, [
+      h('label', { class: 'f', for: 'st-wa' }, ['WhatsApp number for bookings', h('div', { class: 'hint', text: 'International format without + or spaces, e.g. 61433953379.' })]), wa,
+      h('div', { class: 'row-toggle', style: 'margin-top:14px' }, [h('div', {}, [h('b', { text: 'Show therapist discount banner' }), h('span', { class: 'hint', text: 'The banner under the booking form.' })]), h('label', { class: 'switch' }, [promoOn, h('span')])]),
+      h('label', { class: 'f', for: 'st-promo' }, ['Banner wording (optional)', h('div', { class: 'hint', text: 'Empty = automatic, e.g. "Enjoy 10% off any treatment when you book with Niki, our new therapist."' })]), promo,
+      h('div', { class: 'row-toggle', style: 'margin-top:14px' }, [h('div', {}, [h('b', { text: 'Accept new reviews' }), h('span', { class: 'hint', text: 'Switch off to pause the review form.' })]), h('label', { class: 'switch' }, [revOn, h('span')])]),
+      h('label', { class: 'f', for: 'st-note', text: 'Note under the treatment menu' }), note,
+      err, save
+    ]),
+    refresh,
+    h('p', { class: 'hint', style: 'text-align:center;margin-top:18px', text: 'The website re-reads your Sheet every few minutes. Saving here refreshes it straight away.' })
+  ];
+}
+
+load();
+})();
+</script>
+</body>
+</html>
