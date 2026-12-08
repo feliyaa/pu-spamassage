@@ -44,7 +44,7 @@ test('admin page and functions are refused for non-admins (server side)', () => 
   assert.match(g.doGet({ parameter: {} }).html, /Access restricted/);
   assert.throws(() => g.adminGetData(), /Not authorised/);
   g.user.email = OWNER.toUpperCase();
-  assert.equal(g.doGet({ parameter: {} }).file, 'Admin');
+  assert.equal(g.doGet({ parameter: {} }).file, 'Admins');
   assert.equal(g.adminGetData().email, OWNER);
 });
 

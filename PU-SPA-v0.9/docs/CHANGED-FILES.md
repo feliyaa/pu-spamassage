@@ -24,7 +24,7 @@ Base: the launched site (`PU-SPA-v0.9/site`, identical to our v0.9 build; nothin
 | `Admin.gs` | Admin server functions, each guarded by `requireAdmin_()` (ADMIN_EMAILS) and the write lock + cache clear |
 | `Setup.gs` | `setup()` (tabs, headers, Plain-text columns, validation, seed), Sheet menu, `onEdit` cache clear |
 | `Seed.gs` | Starting data: Instagram prices, the two therapists, settings |
-| `Admin.html` | Mobile-friendly dashboard: Treatments, Therapists (+ Price checker), Reviews, Settings |
+| `Admins.html` | Mobile-friendly dashboard: Treatments, Therapists (+ Price checker), Reviews, Settings. The HTML file is named `Admins.html` because Apps Script won't let it share a name with `Admin.gs`. |
 | `appsscript.json` | V8, Australia/Sydney, OAuth scopes |
 
 ## Docs (`docs/`), all new

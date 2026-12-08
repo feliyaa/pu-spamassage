@@ -21,7 +21,7 @@ function renderAdmin_() {
       '</div></body>');
     return t.setTitle('PU-SPA Admin').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
-  return HtmlService.createHtmlOutputFromFile('Admin')
+  return HtmlService.createHtmlOutputFromFile('Admins')
     .setTitle('PU-SPA Admin')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }

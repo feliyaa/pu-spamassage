@@ -260,7 +260,7 @@ async function hideChrome(page) { await page.addStyleTag({ content: '.site-heade
     await ctx.close();
   }
 
-  /* 6. admin dashboard rendered locally from Admin.html with mock google.script.run */
+  /* 6. admin dashboard rendered locally from Admins.html with mock google.script.run */
   {
     const g = makeEnv({ email: 'raden@example.test' }); g.setup(); g._props.ADMIN_EMAILS = 'raden@example.test';
     const post = (b) => g.doPost({ postData: { contents: JSON.stringify({ action: 'review', website: '', elapsedMs: 9000, ...b }) } });
@@ -272,7 +272,7 @@ async function hideChrome(page) { await page.addStyleTag({ content: '.site-heade
     const mock2 = `<script>window.__calls=[];window.__DATA=${JSON.stringify(data)};
       function runner(){let ok=()=>{},fail=()=>{};const r=new Proxy({},{get(t,k){if(k==='withSuccessHandler')return f=>{ok=f;return r};if(k==='withFailureHandler')return f=>{fail=f;return r};return (...a)=>{window.__calls.push([k,a]);setTimeout(()=>ok(k==='adminGetData'?window.__DATA:k==='adminQuote'?{original:'$75',discount:'10%',saving:'$7.50',final:'$67.50'}:{ok:true}),30)}}});return r}
       window.google={script:{get run(){return runner()}}};</script>`;
-    const html = fs.readFileSync(path.join(__dirname, '../apps-script/Admin.html'), 'utf8').replace('<head>', '<head>' + mock2);
+    const html = fs.readFileSync(path.join(__dirname, '../apps-script/Admins.html'), 'utf8').replace('<head>', '<head>' + mock2);
     for (const [w, tag] of [[1280, 'desktop'], [390, 'mobile']]) {
       const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, isMobile: w < 600 });
       const page = await ctx.newPage(); const errors = [];
@@ -296,7 +296,7 @@ async function hideChrome(page) { await page.addStyleTag({ content: '.site-heade
       assert.deepEqual(errors, []);
       await ctx.close();
     }
-    ok('admin dashboard (Admin.html + mock google.script.run): treatments, edit/save, therapists + price checker, reviews, settings @1280/390');
+    ok('admin dashboard (Admins.html + mock google.script.run): treatments, edit/save, therapists + price checker, reviews, settings @1280/390');
   }
 
   await browser.close();

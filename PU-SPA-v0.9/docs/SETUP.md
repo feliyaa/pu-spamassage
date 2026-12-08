@@ -18,8 +18,10 @@ Allow about 15 minutes. Everything is free. You need a Google account that will 
    | `Seed.gs` | `apps-script/Seed.gs` | **+** → **Script** → `Seed` |
    | `Admin.gs` | `apps-script/Admin.gs` | **+** → **Script** → `Admin` |
    | `Setup.gs` | `apps-script/Setup.gs` | **+** → **Script** → `Setup` |
-   | `Admin.html` | `apps-script/Admin.html` | **+** → **HTML** → name it `Admin` (the editor adds `.html`) |
+   | `Admins.html` | `apps-script/Admins.html` | **+** → **HTML** → name it `Admins` (the editor adds `.html`) |
    | `appsscript.json` | `apps-script/appsscript.json` | Already exists; replace its contents. |
+
+   The HTML file is named `Admins` (not `Admin`) because Apps Script won't let an HTML file share a name with `Admin.gs`.
 
 5. Click **Save project** (the disk icon, or Ctrl+S).
 
