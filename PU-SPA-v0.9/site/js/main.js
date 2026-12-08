@@ -1,4 +1,4 @@
-/* PU-SPA MASSAGE — interactions (v0.9) (vanilla JS, no build step).
+/* PU-SPA MASSAGE — interactions (v1.0) (vanilla JS, no build step).
    Original v0.4 behaviour (menu, year, date min, WhatsApp request, service preselect) is preserved below. */
 (() => {
 'use strict';
@@ -15,10 +15,9 @@ const CFG = window.PUSPA_CONFIG || {};
 const FRESHA_URL = CFG.freshaEnabled && /^https?:\/\//.test(CFG.freshaUrl || '') ? CFG.freshaUrl : '';
 if (FRESHA_URL) {
   document.querySelectorAll('[data-fresha-panel]').forEach(el => { el.hidden = false; el.setAttribute('data-reveal', ''); });
-  document.querySelectorAll('[data-fresha]').forEach(a => {
-    a.href = FRESHA_URL; a.target = '_blank'; a.rel = 'noopener';
-  });
 }
+const applyFresha = (scope) => { if (!FRESHA_URL) return; scope.querySelectorAll('[data-fresha]').forEach(a => { a.href = FRESHA_URL; a.target = '_blank'; a.rel = 'noopener'; }); };
+applyFresha(document);
 
 /* ---------- original v0.4 behaviour ---------- */
 const menuBtn = document.getElementById('menuBtn');
@@ -43,33 +42,17 @@ const dateInput = document.getElementById('date');
 const dateNow = new Date();
 dateInput.min = new Date(dateNow.getTime() - dateNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
+// v1.0: the WhatsApp message is built in js/dynamic.js (prices, therapist and discount come from the data).
+// Booking: see the BOOKING SWITCH block in index.html <head>. With Fresha off, all booking buttons lead to this form.
 const form = document.getElementById('bookingForm');
 const submitBtn = form.querySelector('.submit-btn');
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  if (!form.reportValidity()) return;
-  const data = new FormData(form);
-  const message = ['Hello PU-SPA MASSAGE! I would like to request an appointment.', '', 'Name: ' + data.get('name'), 'Phone: ' + data.get('phone'), 'Treatment: ' + data.get('service'), 'Number of guests: ' + data.get('guests'), 'Preferred date: ' + data.get('date'), 'Preferred time: ' + data.get('time'), 'Notes: ' + (data.get('notes') || 'None'), '', 'I understand this request is not confirmed until PU-SPA replies.'].join('\n');
-  const url = 'https://wa.me/61433953379?text=' + encodeURIComponent(message);
-  window.open(url, '_blank', 'noopener,noreferrer');
+document.addEventListener('puspa:sent', () => {
   // micro-interaction: arrow turns into a tick briefly
   const use = submitBtn.querySelector('use');
   submitBtn.classList.add('is-sent'); use && use.setAttribute('href', '#i-check');
   setTimeout(() => { submitBtn.classList.remove('is-sent'); use && use.setAttribute('href', '#i-arrow'); }, 2600);
 });
-// Booking: see the BOOKING SWITCH block in index.html <head>. With Fresha off, all booking buttons lead to this form.
-
-// Preselect a treatment when a user follows a treatment or package booking link.
-const serviceSelect = document.getElementById('service');
-document.querySelectorAll('a[data-service]').forEach(link => link.addEventListener('click', () => {
-  const choice = link.dataset.service;
-  const option = [...serviceSelect.options].find(o => o.textContent.trim().startsWith(choice + ' —'));
-  if (option) {
-    serviceSelect.value = option.value;
-    const field = serviceSelect.closest('.field');
-    field.classList.remove('flash'); void field.offsetWidth; field.classList.add('flash');
-  }
-}));
+// Treatment / therapist preselection from menu, ritual and offer links lives in js/dynamic.js (delegated clicks).
 
 /* ---------- intro loader ---------- */
 const finishIntro = () => { setTimeout(() => root.classList.add('photo-settled'), reduceMotion ? 0 : 1900); root.classList.add('is-loaded'); document.querySelectorAll('.hero [data-split], .hero [data-reveal]').forEach(el => el.classList.add('is-in')); };
@@ -106,10 +89,9 @@ document.querySelectorAll('[data-split]').forEach(el => {
 
 /* ---------- scroll reveals ---------- */
 const revealEls = document.querySelectorAll('[data-reveal]:not(.hero [data-reveal]), [data-split]:not(.hero [data-split])');
-if ('IntersectionObserver' in window && !reduceMotion) {
-  const io = new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  revealEls.forEach(el => io.observe(el));
-} else revealEls.forEach(el => el.classList.add('is-in'));
+const io = ('IntersectionObserver' in window && !reduceMotion) ? new IntersectionObserver(entries => entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }) : null;
+const observeReveal = (els) => els.forEach(el => { if (el.classList.contains('is-in')) return; if (io) io.observe(el); else el.classList.add('is-in'); });
+observeReveal(revealEls);
 
 const featurePhoto = document.querySelector('.feature-photo');
 if (featurePhoto) {
@@ -119,12 +101,28 @@ if (featurePhoto) {
 }
 
 /* ---------- treatment thumbnails (shown on screens < 1280px, where the margin preview has no room) ---------- */
-document.querySelectorAll('.treatment-row').forEach(row => {
+const addThumbs = () => document.querySelectorAll('.treatment-row').forEach(row => {
+  if (row.querySelector('.t-thumb')) return;
   const thumb = document.createElement('span');
   thumb.className = 't-thumb'; thumb.setAttribute('aria-hidden', 'true');
   thumb.style.backgroundImage = `url('assets/img/${row.dataset.img}.jpg')`;
   const icon = row.querySelector('.t-icon');
   if (icon) { thumb.appendChild(icon.firstElementChild.cloneNode(true)); icon.after(thumb); }
+});
+addThumbs();
+
+/* ---------- v1.0: content re-rendered from live data (js/dynamic.js) ---------- */
+document.addEventListener('puspa:rendered', (e) => {
+  applyFresha(document); addThumbs();
+  const fresh = [...document.querySelectorAll('[data-reveal]:not(.is-in)')].filter(el => !el.closest('.hero'));
+  // anything already on screen appears straight away; the rest animates in on scroll as usual
+  fresh.forEach(el => { const r = el.getBoundingClientRect(); if ((e.detail && e.detail.revealNow) || r.top < innerHeight) el.classList.add('is-in'); });
+  observeReveal(fresh);
+});
+document.addEventListener('puspa:modal', (e) => {
+  const open = !!(e.detail && e.detail.open);
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (lenis) open ? lenis.stop() : lenis.start();
 });
 
 /* ---------- swipe dots for the mobile discover row ---------- */
@@ -153,12 +151,13 @@ if (!reduceMotion && finePointer && window.Lenis) {
   lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
   const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
-  document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', (e) => {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return;
     const id = a.getAttribute('href'); if (id.length < 2) return;
     const target = document.querySelector(id); if (!target) return;
     e.preventDefault(); lenis.scrollTo(id === '#home' ? 0 : target, { offset: 0 });
     history.replaceState(null, '', id);
-  }));
+  });
 }
 
 /* ---------- scroll-driven UI: progress, header, back-to-top, parallax ---------- */
@@ -241,16 +240,16 @@ if (finePointer && !reduceMotion) {
     cursor.classList.toggle('is-view', !!t.closest('[data-cursor="view"]'));
     cursor.classList.toggle('is-link', !t.closest('[data-cursor="view"]') && !!t.closest('a, button, select, label, .treatment-row'));
     cursor.classList.toggle('is-text', !!t.closest('input:not([type="date"]):not([type="time"]), textarea'));
-    cursor.classList.toggle('is-dark', !!t.closest('.feature-band, .booking-copy, .footer, .announcement, .package-card.is-featured'));
+    cursor.classList.toggle('is-dark', !!t.closest('.feature-band, .booking-copy, .staff-promo, .footer, .announcement, .package-card.is-featured'));
   });
   // treatment row image preview
   const imgFor = (name) => `url('assets/img/${name}.jpg')`;
-  document.querySelectorAll('.treatment-row').forEach(row => {
-    row.addEventListener('pointerenter', () => { previewInner.style.backgroundImage = imgFor(row.dataset.img); preview.classList.add('is-on'); });
-    row.addEventListener('pointerleave', () => preview.classList.remove('is-on'));
-  });
+  const tBox = document.querySelector('.treatments-box');
+  tBox.addEventListener('pointerover', (e) => { const row = e.target.closest('.treatment-row'); if (!row) { preview.classList.remove('is-on'); return; } previewInner.style.backgroundImage = imgFor(row.dataset.img); preview.classList.add('is-on'); });
+  tBox.addEventListener('pointerleave', () => preview.classList.remove('is-on'));
   // preload preview images
-  document.querySelectorAll('.treatment-row').forEach(row => { const i = new Image(); i.src = `assets/img/${row.dataset.img}.jpg`; });
+  const preloadPreviews = () => document.querySelectorAll('.treatment-row').forEach(row => { const i = new Image(); i.src = `assets/img/${row.dataset.img}.jpg`; });
+  preloadPreviews();
   // the preview sits in the page margin beside the menu (never over the text); hidden when there is no room
   const box = document.querySelector('.treatments-box');
   let pvScale = .6, pvRot = 0;
@@ -278,7 +277,8 @@ if (finePointer && !reduceMotion) {
   requestAnimationFrame(loop);
 
   // magnetic buttons
-  document.querySelectorAll('[data-magnetic]').forEach(el => {
+  const bindMagnetic = (scope) => scope.querySelectorAll('[data-magnetic]').forEach(el => {
+    if (el.dataset.boundMag) return; el.dataset.boundMag = '1';
     const strength = 0.28;
     el.addEventListener('pointermove', (e) => {
       const r = el.getBoundingClientRect();
@@ -288,9 +288,11 @@ if (finePointer && !reduceMotion) {
     });
     el.addEventListener('pointerleave', () => { el.style.transition = 'transform .7s cubic-bezier(.22,1,.36,1)'; el.style.transform = ''; });
   });
+  bindMagnetic(document);
 
   // tilt + spotlight cards
-  document.querySelectorAll('[data-tilt]').forEach(card => {
+  const bindTilt = (scope) => scope.querySelectorAll('[data-tilt]').forEach(card => {
+    if (card.dataset.boundTilt) return; card.dataset.boundTilt = '1';
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -300,6 +302,8 @@ if (finePointer && !reduceMotion) {
     });
     card.addEventListener('pointerleave', () => { card.style.transition = 'transform .8s cubic-bezier(.22,1,.36,1), box-shadow .5s, border-color .4s'; card.style.transform = ''; });
   });
+  bindTilt(document);
+  document.addEventListener('puspa:rendered', () => { bindMagnetic(document); bindTilt(document); preloadPreviews(); });
 
   // hero mouse parallax for decorations
   const hero = document.querySelector('.hero');
