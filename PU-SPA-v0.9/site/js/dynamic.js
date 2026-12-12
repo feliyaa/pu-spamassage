@@ -9,6 +9,9 @@
 (function () {
 'use strict';
 var CFG = window.PUSPA_CONFIG || {};
+/* Booking URLs live on PUSPA_CONFIG (benotelyUrl, freshaEnabled, freshaUrl) and are
+   applied by js/booking.js. Re-applied after each render so a live menu refresh
+   cannot drop them. Missing keys leave prices, therapists and WhatsApp as they are. */
 var P = window.PUSPA_PRICING;
 var FALLBACK = window.PUSPA_FALLBACK;
 var API = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[A-Za-z0-9.-]+)\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(CFG.apiUrl || '').trim()) ? String(CFG.apiUrl).trim() : '';
@@ -411,6 +414,7 @@ function renderAll(d) {
   state.data = d;
   root.setAttribute('data-puspa-data', state.mode);
   renderMenu(d); renderRituals(d); renderBookingOptions(d); renderPromo(d); renderReviews(d); updateWhatsAppLinks(d);
+  if (window.PUSPA_BOOKING && window.PUSPA_BOOKING.apply) window.PUSPA_BOOKING.apply(document);
 }
 
 var signature = function (d) { return JSON.stringify([d.services, d.staff, d.reviews, d.settings]); };

@@ -36,7 +36,13 @@ async function newPage(browser, { w = 1440, api = '', handler = null, reduced = 
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   page.on('response', r => { if (r.url().startsWith(BASE) && r.status() >= 400) errors.push('HTTP ' + r.status() + ' ' + r.url()); });
   await page.route(/google\.com\/maps|maps\.google/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body style="background:#e9e4d6"></body></html>' }));
-  if (api) await page.route(BASE, async r => { const res = await r.fetch(); const t = (await res.text()).replace("apiUrl: ''", `apiUrl: '${api}'`); await r.fulfill({ response: res, body: t }); });
+  // The live site has a real apiUrl. Force the value this case needs so fallback stays offline and live mode hits the stub.
+  await page.route(BASE, async r => {
+    if (r.request().resourceType() !== 'document') return r.continue();
+    const res = await r.fetch();
+    const t = (await res.text()).replace(/apiUrl:\s*'[^']*'/, "apiUrl: '" + String(api || '').replace(/'/g, '') + "'");
+    await r.fulfill({ response: res, body: t });
+  });
   if (handler) await page.route(API + '*', handler);
   await page.addInitScript(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return null; }; });
   return { ctx, page, errors };
@@ -78,15 +84,32 @@ async function hideChrome(page) { await page.addStyleTag({ content: '.site-heade
       reviews: document.getElementById('reviewsSummary').innerText.replace(/\s+/g, ' '),
       overflow: document.documentElement.scrollWidth - innerWidth,
       fresha: [...new Set([...document.querySelectorAll('[data-fresha]')].map(a => a.getAttribute('href')))].join(','),
-      lead: document.getElementById('treatmentsLead').textContent
+      lead: document.getElementById('treatmentsLead').textContent,
+      online: [...document.querySelectorAll('[data-book-online]')].map(a => ({ href: a.href, target: a.getAttribute('target'), rel: a.getAttribute('rel') || '', text: a.textContent })),
+      onlinePanel: document.querySelector('[data-online-panel]').hidden,
+      freshaPanel: document.querySelector('[data-fresha-panel]').hidden,
+      whatsapp: [...new Set([...document.querySelectorAll('a')].filter(a => /Book via WhatsApp/.test(a.textContent)).map(a => a.getAttribute('href')))].sort().join(','),
+      submit: document.querySelector('#bookingForm .btn-label').textContent.trim()
     }));
     assert.equal(info.mode, 'fallback'); assert.equal(info.rows, 11); assert.equal(info.wax, 3); assert.equal(info.remedial, '$70');
     assert.equal(info.rituals, '$95,$115,$120'); assert.equal(info.ribbon, 'SIGNATURE EXPERIENCE');
     assert.deepEqual(info.staff, ['Choose a therapist', 'PU SPA — Senior therapist', 'Niki — New therapist · 10% off']);
     assert.equal(info.promo, '10% off with Niki.'); assert.match(info.reviews, /will appear here soon/);
     assert.ok(info.overflow <= 0, 'no horizontal overflow at ' + w + ' (' + info.overflow + ')');
-    assert.equal(info.fresha, '#booking,#bookingForm', 'Fresha still off');
+    assert.equal(info.fresha, '#booking,#bookingForm', 'Fresha still off; treatment shortcuts stay on the WhatsApp form');
     assert.equal(info.lead, 'Eight ways to slow down.');
+    assert.equal(info.online.length, 4, 'Book Online on nav, hero, booking panel and footer');
+    for (const link of info.online) {
+      assert.equal(link.href.replace(/\/$/, ''), 'https://benotely.com/pu-spamassage-com');
+      assert.equal(link.target, '_blank');
+      assert.match(link.rel, /\bnoopener\b/);
+      assert.match(link.rel, /\bnoreferrer\b/);
+      assert.match(link.text, /Book Online/);
+    }
+    assert.equal(info.onlinePanel, false, 'BeNotely panel visible');
+    assert.equal(info.freshaPanel, true, 'Fresha panel stays hidden');
+    assert.equal(info.whatsapp, '#booking,#bookingForm');
+    assert.equal(info.submit, 'Book via WhatsApp');
 
     // discount recalculation
     await fillBooking(page, 'remedial-60', 'niki');
