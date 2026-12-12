@@ -157,6 +157,69 @@ test('seed data matches the Instagram menu and the website fallback copy', () =>
   assert.equal(fb.reviews.count, 0, 'no fake reviews in the fallback');
 });
 
+test('booking url: BeNotely is primary and Fresha stays the fallback', () => {
+  const B = require('../site/js/booking.js');
+  const page = 'https://benotely.com/pu-spamassage-com';
+  assert.equal(B.httpUrl('  ' + page + ' '), page);
+  assert.equal(B.httpUrl('javascript:alert(1)'), '');
+  assert.equal(B.httpUrl('https://user:pass@benotely.com/x'), '');
+  assert.equal(B.httpUrl('not a url'), '');
+  assert.deepEqual(B.onlineUrl({ benotelyUrl: page, freshaEnabled: true, freshaUrl: 'https://www.fresha.com/a/x' }), { url: page, kind: 'benotely' });
+  assert.deepEqual(B.onlineUrl({ benotelyUrl: '', freshaEnabled: true, freshaUrl: 'https://www.fresha.com/a/x' }), { url: 'https://www.fresha.com/a/x', kind: 'fresha' });
+  assert.deepEqual(B.onlineUrl({ freshaEnabled: false, freshaUrl: 'https://www.fresha.com/a/x' }), { url: '', kind: '' });
+  assert.deepEqual(B.onlineUrl({}), { url: '', kind: '' });
+
+  const prev = global.PUSPA_CONFIG;
+  function link(attrs) {
+    const el = { attrs: Object.assign({}, attrs), hidden: false };
+    el.getAttribute = (k) => (Object.prototype.hasOwnProperty.call(el.attrs, k) ? el.attrs[k] : null);
+    el.setAttribute = (k, v) => { el.attrs[k] = v; };
+    el.removeAttribute = (k) => { delete el.attrs[k]; };
+    el.hasAttribute = (k) => Object.prototype.hasOwnProperty.call(el.attrs, k);
+    Object.defineProperty(el, 'href', { get() { return el.attrs.href || ''; }, set(v) { el.attrs.href = v; } });
+    Object.defineProperty(el, 'target', { get() { return el.attrs.target || ''; }, set(v) { el.attrs.target = v; } });
+    Object.defineProperty(el, 'rel', { get() { return el.attrs.rel || ''; }, set(v) { el.attrs.rel = v; } });
+    return el;
+  }
+  const online = link({ href: '#booking', 'data-fallback': '#booking' });
+  const fresha = link({ href: '#booking' });
+  const onlinePanel = link({});
+  const freshaPanel = link({});
+  const doc = {
+    querySelectorAll(sel) {
+      return {
+        '[data-book-online]': [online],
+        '[data-online-panel]': [onlinePanel],
+        '[data-fresha-panel]': [freshaPanel],
+        '[data-fresha]': [fresha]
+      }[sel] || [];
+    }
+  };
+  global.PUSPA_CONFIG = { benotelyUrl: page, freshaEnabled: true, freshaUrl: 'https://www.fresha.com/a/x' };
+  B.apply(doc);
+  assert.equal(online.attrs.href, page);
+  assert.equal(online.attrs.target, '_blank');
+  assert.equal(online.attrs.rel, 'noopener noreferrer');
+  assert.equal(onlinePanel.hidden, false);
+  assert.equal(freshaPanel.hidden, true);
+  assert.equal(fresha.attrs.href, '#booking', 'WhatsApp treatment shortcuts are not sent to BeNotely');
+
+  global.PUSPA_CONFIG = { benotelyUrl: '', freshaEnabled: false, freshaUrl: '' };
+  B.apply(doc);
+  assert.equal(online.attrs.href, '#booking');
+  assert.equal(online.attrs.target, undefined);
+  assert.equal(onlinePanel.hidden, true);
+
+  global.PUSPA_CONFIG = { benotelyUrl: 'javascript:alert(1)', freshaEnabled: true, freshaUrl: 'https://www.fresha.com/a/x' };
+  B.apply(doc);
+  assert.equal(online.attrs.href, 'https://www.fresha.com/a/x');
+  assert.equal(fresha.attrs.href, 'https://www.fresha.com/a/x');
+  assert.equal(fresha.attrs.rel, 'noopener noreferrer');
+  assert.equal(freshaPanel.hidden, false);
+  assert.equal(onlinePanel.hidden, true);
+  global.PUSPA_CONFIG = prev;
+});
+
 test('nothing private is committed (public repo)', () => {
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
   const roots = ['../site', '../apps-script', '../docs', '../docs-new', '../tests', '../tools'].map(r => path.join(__dirname, r)).filter(fs.existsSync);

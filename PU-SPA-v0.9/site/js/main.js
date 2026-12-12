@@ -8,16 +8,22 @@ const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matc
 const lerp = (a, b, n) => a + (b - a) * n;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-/* ---------- booking switch (set in index.html: window.PUSPA_CONFIG) ----------
-   freshaEnabled false (default): booking buttons keep href="#booking" -> on-page WhatsApp request form.
-   freshaEnabled true + freshaUrl: every [data-fresha] button opens Fresha, and the Fresha panel is shown. */
-const CFG = window.PUSPA_CONFIG || {};
-const FRESHA_URL = CFG.freshaEnabled && /^https?:\/\//.test(CFG.freshaUrl || '') ? CFG.freshaUrl : '';
-if (FRESHA_URL) {
-  document.querySelectorAll('[data-fresha-panel]').forEach(el => { el.hidden = false; el.setAttribute('data-reveal', ''); });
-}
-const applyFresha = (scope) => { if (!FRESHA_URL) return; scope.querySelectorAll('[data-fresha]').forEach(a => { a.href = FRESHA_URL; a.target = '_blank'; a.rel = 'noopener'; }); };
-applyFresha(document);
+/* ---------- booking (window.PUSPA_CONFIG, resolved in js/booking.js) ----------
+   benotelyUrl: [data-book-online] opens BeNotely in a new tab ("Book Online").
+   freshaEnabled + freshaUrl: only when benotelyUrl is empty, so older setups still work.
+   Otherwise those links fall back to the on-page WhatsApp form. */
+const applyBooking = (scope) => {
+  if (window.PUSPA_BOOKING && window.PUSPA_BOOKING.apply) {
+    window.PUSPA_BOOKING.apply(scope || document);
+    return;
+  }
+  const cfg = window.PUSPA_CONFIG || {};
+  const fresha = cfg.freshaEnabled && /^https?:\/\//.test(cfg.freshaUrl || '') ? cfg.freshaUrl : '';
+  if (!fresha) return;
+  (scope || document).querySelectorAll('[data-fresha-panel]').forEach(el => { el.hidden = false; });
+  (scope || document).querySelectorAll('[data-fresha]').forEach(a => { a.href = fresha; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+};
+applyBooking(document);
 
 /* ---------- original v0.4 behaviour ---------- */
 const menuBtn = document.getElementById('menuBtn');
@@ -34,6 +40,7 @@ const setMenu = (opened) => {
 };
 menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
 nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.querySelectorAll('.nav-book').forEach(a => a.addEventListener('click', () => setMenu(false)));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 document.addEventListener('click', (e) => { if (!e.target.closest('.nav-wrap') && nav.classList.contains('open')) setMenu(false); });
 
@@ -43,7 +50,7 @@ const dateNow = new Date();
 dateInput.min = new Date(dateNow.getTime() - dateNow.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 // v1.0: the WhatsApp message is built in js/dynamic.js (prices, therapist and discount come from the data).
-// Booking: see the BOOKING SWITCH block in index.html <head>. With Fresha off, all booking buttons lead to this form.
+// BeNotely is the primary booking link. This form stays the WhatsApp path (price, therapist, Niki discount).
 const form = document.getElementById('bookingForm');
 const submitBtn = form.querySelector('.submit-btn');
 document.addEventListener('puspa:sent', () => {
@@ -113,7 +120,7 @@ addThumbs();
 
 /* ---------- v1.0: content re-rendered from live data (js/dynamic.js) ---------- */
 document.addEventListener('puspa:rendered', (e) => {
-  applyFresha(document); addThumbs();
+  applyBooking(document); addThumbs();
   const fresh = [...document.querySelectorAll('[data-reveal]:not(.is-in)')].filter(el => !el.closest('.hero'));
   // anything already on screen appears straight away; the rest animates in on scroll as usual
   fresh.forEach(el => { const r = el.getBoundingClientRect(); if ((e.detail && e.detail.revealNow) || r.top < innerHeight) el.classList.add('is-in'); });
@@ -202,7 +209,7 @@ if (marqueeTrack && !reduceMotion && marqueeTrack.getAnimations) {
 }
 
 /* ---------- active nav link + sliding pill ---------- */
-const navLinks = [...nav.querySelectorAll('a[href^="#"]')];
+const navLinks = [...nav.querySelectorAll('a[href^="#"]')].filter(a => !a.closest('.nav-booking'));
 const indicator = nav.querySelector('.nav-indicator');
 const moveIndicator = (link) => {
   if (!indicator) return;
